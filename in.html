@@ -1,0 +1,4466 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Tree Visualizer</title>
+
+    <!-- Cytoscape.js and Dependencies -->
+    <script src="https://unpkg.com/dagre@0.8.5/dist/dagre.min.js"></script>
+    <script src="https://unpkg.com/cytoscape@3.26.0/dist/cytoscape.min.js"></script>
+    <script src="https://unpkg.com/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
+
+    <!-- Embedded Styles -->
+    <style>
+        /* Modern Architecture Visualization Styles with Theme Support */
+
+        /* Import fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+
+        /* CSS Custom Properties - Light Theme (Default) */
+        :root {
+            /* Color Palette */
+            --primary-color: #667eea;
+            --primary-hover: #5a6fd8;
+            --primary-light: #e3f2fd;
+            --secondary-color: #6c757d;
+            --secondary-hover: #545b62;
+            --success-color: #28a745;
+            --success-hover: #218838;
+            --success-bg: #d4edda;
+            --success-text: #155724;
+            --warning-color: #ffc107;
+            --warning-bg: #fff3cd;
+            --warning-border: #ffeaa7;
+            --warning-text: #856404;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+
+            /* Code Colors */
+            --code-bg: #2d3748;
+            --code-text: #e2e8f0;
+
+            /* Background Colors */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --bg-overlay: rgba(0, 0, 0, 0.05);
+
+            /* Text Colors */
+            --text-primary: #2c3e50;
+            --text-secondary: #495057;
+            --text-tertiary: #6c757d;
+            --text-muted: #adb5bd;
+            --text-inverse: #ffffff;
+
+            /* Border Colors */
+            --border-color: #dee2e6;
+            --border-light: #e9ecef;
+            --border-dark: #adb5bd;
+
+            /* Shadow */
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+            --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.2);
+            --shadow-color: rgba(0, 0, 0, 0.05);
+
+            /* Spacing */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 50px;
+
+            /* Typography */
+            --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-family-mono: 'JetBrains Mono', 'Courier New', monospace;
+            --font-size-xs: 0.75rem;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.25rem;
+            --font-size-2xl: 1.5rem;
+            --font-size-3xl: 1.875rem;
+            --font-weight-normal: 400;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 600;
+
+            /* Transitions */
+            --transition-base: 0.2s ease-out;
+
+            /* Grid */
+            --grid-color: rgba(102, 126, 234, 0.12);
+            --grid-size: 32px;
+        }
+
+        /* Dark Theme */
+        [data-theme='dark'] {
+            /* Color Palette */
+            --primary-color: #7c93f0;
+            --primary-hover: #6b82e8;
+            --primary-light: #1a202c;
+            --success-bg: #2d5a3d;
+            --success-text: #68d391;
+            --warning-bg: #744210;
+            --warning-border: #975a16;
+            --warning-text: #fbb040;
+
+            /* Code Colors */
+            --code-bg: #1a202c;
+            --code-text: #e2e8f0;
+
+            /* Background Colors */
+            --bg-primary: #1a202c;
+            --bg-secondary: #2d3748;
+            --bg-tertiary: #4a5568;
+            --bg-overlay: rgba(255, 255, 255, 0.05);
+
+            /* Text Colors */
+            --text-primary: #f7fafc;
+            --text-secondary: #e2e8f0;
+            --text-tertiary: #cbd5e0;
+            --text-muted: #a0aec0;
+
+            /* Border Colors */
+            --border-color: #4a5568;
+            --border-light: #2d3748;
+            --border-dark: #718096;
+
+            /* Shadow */
+            --shadow-color: rgba(0, 0, 0, 0.3);
+
+            /* Grid */
+            --grid-color: rgba(124, 147, 240, 0.15);
+        }
+
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            overflow: hidden;
+            line-height: 1.6;
+            font-weight: var(--font-weight-normal);
+            transition: background-color var(--transition-base), color var(--transition-base);
+        }
+
+        /* Typography */
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-weight: var(--font-weight-semibold);
+            color: var(--text-primary);
+            line-height: 1.25;
+            margin-bottom: var(--spacing-md);
+        }
+
+        h1 {
+            font-size: var(--font-size-3xl);
+        }
+
+        h2 {
+            font-size: var(--font-size-2xl);
+        }
+
+        h3 {
+            font-size: var(--font-size-xl);
+        }
+
+        h4 {
+            font-size: var(--font-size-lg);
+        }
+
+        h5 {
+            font-size: var(--font-size-base);
+        }
+
+        h6 {
+            font-size: var(--font-size-sm);
+        }
+
+        p {
+            margin-bottom: var(--spacing-md);
+            color: var(--text-secondary);
+        }
+
+        code,
+        pre {
+            font-family: var(--font-family-mono);
+            font-size: var(--font-size-sm);
+        }
+
+        code {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        pre {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Graph Area - 70% */
+        .graph-container {
+            width: 72%;
+            height: 100vh;
+            position: relative;
+            background: var(--bg-primary);
+            border-right: 2px solid var(--border-color);
+            transition: background-color var(--transition-base), border-color var(--transition-base), width 0.25s ease;
+            display: flex;
+            align-items: stretch;
+        }
+
+        #cy {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-secondary);
+            background-image:
+                linear-gradient(0deg, var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: var(--grid-size) var(--grid-size);
+            background-position: 0 0, 0 0;
+            transition: background-color var(--transition-base);
+        }
+
+        /* Controls */
+        .controls {
+            position: absolute;
+            top: var(--spacing-lg);
+            left: var(--spacing-lg);
+            /* keep controls away from sidebar area (sidebar is ~30%) */
+            right: calc(28% + var(--spacing-lg));
+            /* Leave space for theme toggle (48px + 24px margin) */
+            z-index: 1000;
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+
+        /* Make each child row wrap nicely */
+        .controls > div {
+            display: flex;
+            gap: var(--spacing-sm);
+            align-items: center;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+
+        /* Slightly smaller buttons to avoid overflow and prevent overlapping */
+        .controls .btn {
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            margin: 2px 0;
+        }
+
+        /* When viewport is narrow, reduce right offset so controls can use full width */
+        @media (max-width: 1100px) {
+            .controls {
+                right: var(--spacing-lg);
+            }
+        }
+
+        /* Top controls (search + filters) - one-line bar */
+        .top-controls {
+            position: absolute;
+            top: var(--spacing-lg);
+            left: calc(var(--spacing-lg) + 72px);
+            right: calc(28% + var(--spacing-lg));
+            z-index: 1200;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: 6px 8px;
+            background: linear-gradient(180deg, rgba(10,14,24,0.45), rgba(10,14,24,0.30));
+            border-radius: 12px;
+            padding: 10px 12px;
+            box-shadow: 0 8px 24px rgba(2,6,23,0.45);
+            overflow-x: auto;
+            scrollbar-width: thin;
+            flex-wrap: nowrap; /* keep controls on a single line; allow horizontal scroll */
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Compact top-controls similar to side-toolbar: show only More button */
+        .top-controls.compact {
+            width: 56px;
+            padding: 6px;
+            overflow: visible;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .top-controls.compact .top-row-left > *:not(#more-controls):not(.always-visible) {
+            display: none !important;
+        }
+
+        .top-controls.compact .optional-controls { display: none !important; }
+
+        /* Expand on hover */
+        .top-controls.compact:hover {
+            width: auto;
+            padding: 10px 12px;
+        }
+
+        .top-controls .type-filter, .top-controls .search-input {
+            margin-right: 6px;
+            flex: 0 0 auto;
+        }
+
+        /* Keep consistent spacing between control items */
+        .top-controls > * { margin-right: 8px; }
+        .top-controls > *:last-child { margin-right: 0; }
+
+        /* Make selects and inputs visually consistent */
+        .top-controls .search-input,
+        .top-controls .type-filter,
+        .top-controls select {
+            height: 44px;
+            min-width: 120px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.06);
+            background: rgba(8,12,18,0.45);
+            color: var(--text-inverse);
+            padding: 8px 14px;
+            box-shadow: 0 6px 18px rgba(2,6,23,0.5);
+            backdrop-filter: blur(6px);
+            font-size: 0.95rem;
+        }
+
+        /* Pin button small styling */
+        #pin-top-controls {
+            min-width: 40px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .top-controls.pinned { box-shadow: 0 12px 36px rgba(2,6,23,0.6); }
+
+        /* Optional controls dropdown for responsive behavior */
+        .top-controls .optional-controls {
+            display: flex;
+            gap: var(--spacing-sm);
+            align-items: center;
+        }
+
+        .top-controls #more-controls { display: none; min-width:40px; padding:8px 10px; border-radius:8px; }
+
+        /* On small screens collapse optional controls into the More button */
+        @media (max-width: 980px) {
+            .top-controls .optional-controls { display: none !important; }
+            .top-controls #more-controls { display: inline-flex; }
+
+            /* show opened optional-controls as an overlay when .open is applied */
+            .top-controls .optional-controls.open {
+                position: absolute;
+                top: calc(100% + 8px);
+                left: 12px;
+                right: 12px;
+                display: flex !important;
+                flex-direction: column;
+                gap: 10px;
+                background: rgba(12,16,24,0.96);
+                padding: 12px;
+                border-radius: 10px;
+                box-shadow: 0 10px 36px rgba(0,0,0,0.6);
+                z-index: 1700;
+                opacity: 0;
+                transform: translateY(-6px);
+                transition: opacity 180ms ease, transform 180ms ease;
+            }
+            .top-controls .optional-controls.open.opening { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Slightly smaller type-filter and node-shape controls so they fit */
+        .top-controls .type-filter, .top-controls #node-shape-select, .top-controls #edge-arrow-select, .top-controls #edge-curve-select, .top-controls #layout-selector { min-width: 110px; }
+
+        /* Custom select caret */
+        .top-controls select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: linear-gradient(45deg, transparent 50%, var(--text-inverse) 50%), linear-gradient(135deg, var(--text-inverse) 50%, transparent 50%);
+            background-position: calc(100% - 20px) calc(1em + 2px), calc(100% - 15px) calc(1em + 2px);
+            background-size: 6px 6px, 6px 6px;
+            background-repeat: no-repeat;
+            padding-right: 36px;
+        }
+
+        .top-controls .search-input::placeholder { color: rgba(255,255,255,0.45); }
+
+        /* Ensure top-controls sits above toolbar */
+        .top-controls { z-index: 1400; }
+
+        /* Ensure direct children don't wrap and keep fixed size */
+        .top-controls .top-row-left > * {
+            flex: 0 0 auto;
+        }
+
+        /* Vertical side toolbar for actions */
+        .side-toolbar {
+            position: absolute;
+            left: calc(var(--spacing-lg) - 6px);
+            top: calc(var(--spacing-lg) + 72px);
+            z-index: 1200;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(2,6,23,0.45);
+            width: 150px;
+            backdrop-filter: blur(6px);
+            transition: transform 0.18s ease, opacity 0.18s ease;
+        }
+
+        /* Compact icon-only toolbar with hover-expand */
+        .side-toolbar.compact {
+            width: 56px;
+            padding: 8px 6px;
+            align-items: center;
+        }
+
+        .side-toolbar.compact .btn {
+            justify-content: center;
+            padding: 8px 6px;
+        }
+
+        .side-toolbar.compact .btn-label { display: none; }
+
+        /* Expand on hover to reveal labels (desktop) */
+        .side-toolbar.compact:hover {
+            width: 150px;
+        }
+
+        .side-toolbar.compact:hover .btn { justify-content: flex-start; }
+
+
+        .btn-icon { width: 20px; display: inline-block; text-align:center; font-size:18px; color:inherit; }
+        .btn-icon svg { width:20px; height:20px; display:block; fill:currentColor; }
+        .btn-label { display: inline-block; margin-left: 8px; white-space: nowrap; }
+
+        /* Collapsed toolbar animation */
+        .side-toolbar.collapsed {
+            transform: translateX(-120%);
+            opacity: 0; pointer-events: none;
+        }
+
+        /* Smooth sidebar collapse */
+        .sidebar {
+            transition: width 0.22s ease, opacity 0.18s ease, transform 0.22s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 0 !important;
+            padding: 0 !important;
+            border-left: none !important;
+            overflow: hidden !important;
+            transform: translateX(6px);
+            opacity: 0;
+        }
+
+        .side-toolbar .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            box-shadow: 0 6px 18px rgba(3,10,30,0.3);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .side-toolbar .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(3,10,30,0.35); }
+
+        .side-toolbar .btn .icon { width: 20px; display:inline-block; margin-right:8px; }
+
+        @media (max-width: 1100px) {
+            .top-controls { right: var(--spacing-lg); }
+            .side-toolbar { left: var(--spacing-lg); top: calc(var(--spacing-lg) + 72px); }
+        }
+
+        /* Search input + filter */
+        .search-input {
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-width: 220px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .type-filter {
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Collapsed sidebar state */
+        .sidebar.collapsed {
+            width: 0 !important;
+            padding: 0 !important;
+            border-left: none !important;
+            overflow: hidden !important;
+        }
+
+        .graph-container.expanded {
+            width: 100% !important;
+        }
+
+        /* Button Styles */
+        .btn {
+            background: var(--primary-color);
+            color: var(--text-inverse);
+            border: none;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+            transition: all var(--transition-base);
+            box-shadow: var(--shadow-sm);
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--info-color);
+        }
+
+        .btn-docs {
+            background: var(--success-color);
+        }
+
+        /* Sidebar - 30% */
+        .sidebar {
+            width: 28%;
+            height: 100vh;
+            background: var(--bg-secondary);
+            padding: var(--spacing-md);
+            overflow-y: auto;
+            border-left: 1px solid var(--border-color);
+            transition: background-color var(--transition-base), border-color var(--transition-base);
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-sm);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--border-dark);
+            border-radius: var(--radius-sm);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: var(--text-tertiary);
+        }
+
+        .sidebar h2 {
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-md);
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-semibold);
+        }
+
+        .sidebar h3 {
+            color: var(--primary-color);
+            margin-bottom: var(--spacing-sm);
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+        }
+
+        /* Card Styles */
+        .component-details,
+        .card {
+            background: var(--bg-primary);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--spacing-md);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-base);
+        }
+
+        .component-details:hover,
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .detail-section {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .detail-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            font-weight: var(--font-weight-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-xs);
+            display: block;
+            font-size: var(--font-size-xs);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .signature {
+            background: var(--bg-tertiary);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--primary-color);
+            font-family: var(--font-family-mono);
+            font-size: var(--font-size-sm);
+            white-space: pre-wrap;
+            overflow-x: auto;
+            color: var(--text-primary);
+            transition: background-color var(--transition-base);
+        }
+
+        .working-description {
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .imports-list {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .imports-list li {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            margin: 0;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-full);
+            font-family: var(--font-family-mono);
+            font-size: var(--font-size-xs);
+            font-weight: var(--font-weight-medium);
+            border: 1px solid var(--primary-color);
+            transition: all var(--transition-fast);
+        }
+
+        .imports-list li:hover {
+            background: var(--primary-color);
+            color: var(--text-inverse);
+        }
+
+        /* I/O Summary Styles */
+        .io-summary {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-top: var(--spacing-sm);
+            transition: background-color var(--transition-base);
+        }
+
+        .io-quick {
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+            margin-bottom: var(--spacing-sm);
+            line-height: 1.4;
+        }
+
+        .io-quick:last-child {
+            margin-bottom: 0;
+        }
+
+        .io-quick strong {
+            color: var(--text-primary);
+            font-weight: var(--font-weight-semibold);
+        }
+
+        /* I/O List Styles */
+        .io-list {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-top: var(--spacing-sm);
+            transition: background-color var(--transition-base);
+        }
+
+        .io-item {
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .io-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .io-name {
+            font-weight: var(--font-weight-semibold);
+            color: var(--text-primary);
+            font-family: var(--font-family-mono);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .io-format {
+            background: var(--info-color);
+            color: var(--text-inverse);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            font-size: var(--font-size-xs);
+            font-weight: var(--font-weight-medium);
+            margin-left: var(--spacing-sm);
+            font-family: var(--font-family-mono);
+        }
+
+        .io-description {
+            color: var(--text-tertiary);
+            font-size: var(--font-size-sm);
+            line-height: 1.4;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .io-example {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: var(--spacing-sm);
+            font-family: var(--font-family-mono);
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+            margin-top: var(--spacing-xs);
+            transition: background-color var(--transition-base);
+        }
+
+        .tech-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-sm);
+        }
+
+        .tech-badge {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: var(--font-weight-medium);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-fast);
+        }
+
+        .tech-badge:hover {
+            background: var(--primary-color);
+            color: var(--text-inverse);
+            border-color: var(--primary-color);
+        }
+
+        .responsibilities-list {
+            margin: var(--spacing-sm) 0 0 0;
+            padding-left: var(--spacing-lg);
+        }
+
+        .responsibilities-list li {
+            color: var(--text-tertiary);
+            margin-bottom: var(--spacing-xs);
+            line-height: 1.4;
+        }
+
+        .endpoints-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .endpoint-url {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 6px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            word-break: break-all;
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state h3 {
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .breadcrumb {
+            background: var(--bg-primary);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+            font-size: var(--font-size-xs);
+            color: var(--text-tertiary);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .breadcrumb-item {
+            display: inline;
+            color: var(--text-tertiary);
+        }
+
+        .breadcrumb-item+.breadcrumb-item::before {
+            content: " > ";
+            margin: 0 var(--spacing-sm);
+            color: var(--text-muted);
+        }
+
+        .breadcrumb-item.active {
+            color: var(--primary-color);
+            font-weight: var(--font-weight-medium);
+        }
+
+        /* Loading and Empty States */
+        .empty-state {
+            text-align: center;
+            color: var(--text-tertiary);
+            padding: var(--spacing-lg) var(--spacing-md);
+        }
+
+        .empty-state h3 {
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-sm);
+            font-size: var(--font-size-base);
+        }
+
+        .empty-state p {
+            font-size: var(--font-size-xs);
+            line-height: 1.4;
+            color: var(--text-tertiary);
+        }
+
+        .loading {
+            text-align: center;
+            padding: var(--spacing-lg);
+            color: var(--primary-color);
+        }
+
+        /* Project Header */
+        .project-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: var(--text-inverse);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            transition: background var(--transition-base);
+        }
+
+        .project-title {
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--spacing-xs);
+            font-weight: var(--font-weight-semibold);
+            color: var(--text-inverse);
+        }
+
+        .project-description {
+            opacity: 0.9;
+            font-size: var(--font-size-xs);
+            color: var(--text-inverse);
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: fixed;
+            top: var(--spacing-lg);
+            right: var(--spacing-lg);
+            z-index: 2000;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-full);
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            box-shadow: var(--shadow-md);
+            font-size: var(--font-size-lg);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: var(--text-inverse);
+            border-color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        /* Node Details Popup */
+        .node-details-popup {
+            position: absolute;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-xl);
+            z-index: 2000;
+            max-width: 400px;
+            display: none;
+            font-family: var(--font-family-base);
+            transition: all var(--transition-base);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .graph-container {
+                width: 100%;
+                height: 60vh;
+                border-right: none;
+                border-bottom: 2px solid var(--border-color);
+            }
+
+            .sidebar {
+                width: 100%;
+                height: 40vh;
+                border-left: none;
+                border-top: 1px solid var(--border-color);
+            }
+
+            .controls {
+                position: relative;
+                top: var(--spacing-md);
+                left: var(--spacing-md);
+                margin-bottom: var(--spacing-md);
+                flex-wrap: wrap;
+            }
+
+            .theme-toggle {
+                top: var(--spacing-md);
+                right: var(--spacing-md);
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                gap: var(--spacing-xs);
+            }
+
+            .btn {
+                padding: var(--spacing-xs) var(--spacing-sm);
+                font-size: var(--font-size-xs);
+            }
+
+            .sidebar {
+                padding: var(--spacing-sm);
+            }
+
+            .sidebar h2 {
+                font-size: var(--font-size-base);
+            }
+
+            .sidebar h3 {
+                font-size: var(--font-size-sm);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Context Menu Styles */
+        #context-menu {
+            display: none;
+            position: absolute;
+            z-index: 1600;
+            min-width: 220px;
+            background: rgba(12,18,28,0.96);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 10px;
+            box-shadow: 0 12px 40px rgba(2,6,23,0.6);
+            font-family: var(--font-family-base);
+            font-size: var(--font-size-sm);
+            overflow: hidden;
+            animation: fadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(8px);
+        }
+
+        [data-theme='dark'] #context-menu {
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .context-menu-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            color: var(--text-inverse);
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: var(--font-weight-medium);
+        }
+
+        .context-menu-item:hover {
+            background: rgba(124,147,240,0.12);
+            color: var(--primary-color);
+        }
+
+        [data-theme='dark'] .context-menu-item:hover {
+            background: rgba(129, 140, 248, 0.1);
+        }
+
+        .context-menu-item.danger {
+            color: var(--danger-color);
+        }
+
+        .context-menu-item.danger:hover {
+            background: #fff5f5;
+        }
+
+        /* Connection Mode Styles */
+        .connection-source {
+            border-width: 4px;
+            border-color: var(--warning-color);
+            border-style: dashed;
+        }
+
+        /* Splitter between graph and sidebar */
+        .splitter {
+            width: 6px;
+            cursor: col-resize;
+            background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+            transition: background 0.12s ease, width 0.12s ease;
+            z-index: 1500;
+            border-left: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .splitter:hover {
+            background: rgba(255,255,255,0.06);
+            width: 10px;
+        }
+
+        .splitter.collapsed {
+            cursor: pointer;
+            background: transparent;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+        <span class="theme-icon">☀️</span>
+    </button>
+
+    <!-- SVG sprite: icons used by toolbar -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute; width:0; height:0; overflow:hidden;" aria-hidden="true" focusable="false">
+        <defs>
+            <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M3 12h6v2H3v-2zm12-9h6v6h-2V5h-4V3zM21 13v6h-6v-2h4v-4h2zM11 21H5v-6h2v4h4v2z"/></symbol>
+            <symbol id="icon-collapse" viewBox="0 0 24 24"><path d="M5 12h14v2H5zM12 5v14h-2V5z"/></symbol>
+            <symbol id="icon-fit" viewBox="0 0 24 24"><path d="M3 3h8v2H5v6H3V3zm18 0v8h-2V5h-6V3h8zM3 21v-8h2v6h6v2H3zm18-8v8h-8v-2h6v-6h2z"/></symbol>
+            <symbol id="icon-zoom-in" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79L20 21.49 21.49 20 15.5 14zM10 12V8h2v4h4v2h-4v4h-2v-4H6v-2h4z"/></symbol>
+            <symbol id="icon-zoom-out" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79L20 21.49 21.49 20 15.5 14zM7 11h6v2H7z"/></symbol>
+            <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M13 3a9 9 0 11-6.36 15.36L7 16h6V8l-2.36 2.36A7 7 0 1013 3z"/></symbol>
+            <symbol id="icon-add" viewBox="0 0 24 24"><path d="M19 11h-6V5h-2v6H5v2h6v6h2v-6h6z"/></symbol>
+            <symbol id="icon-image" viewBox="0 0 24 24"><path d="M21 19V5H3v14h18zM8 8l2.5 3 3-4L18 17H6l2-3z"/></symbol>
+            <symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zM13 9V3.5L18.5 9H13z"/></symbol>
+            <symbol id="icon-download" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zm7-18L5.33 9h3.84v6h4.66V9h3.84L12 2z"/></symbol>
+            <symbol id="icon-sidebar" viewBox="0 0 24 24"><path d="M3 3h4v18H3V3zm6 0h12v18H9V3z"/></symbol>
+            <symbol id="icon-fullscreen" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm0-4h2V7h3V5H7v5zm10 9h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></symbol>
+            <symbol id="icon-help" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 17h-2v-2h2v2zm1.07-7.75l-.9.92A2.49 2.49 0 0013.5 14h-3v-1h1.5c0-.55.22-1.05.59-1.41l1.2-1.2c.37-.36.71-.96.71-1.59 0-1.1-.9-2-2-2s-2 .9-2 2H9c0-2.21 1.79-4 4-4s4 1.79 4 4c0 1.08-.47 1.99-1.93 3.25z"/></symbol>
+        </defs>
+    </svg>
+
+    <div class="container">
+            <!-- Graph Area (70%) -->
+            <div class="graph-container">
+                <!-- Top Controls: search, filters, shape/edge/layout -->
+                <div class="top-controls" role="toolbar" aria-label="Top controls">
+                    <div class="top-row-left">
+                            <input id="search-input" class="search-input always-visible" placeholder="Search nodes (by label)..." />
+                            <select id="type-filter" class="type-filter">
+                                <option value="all">All Types</option>
+                            </select>
+
+                            <div class="optional-controls" aria-hidden="false">
+                                <select id="node-shape-select" class="type-filter" title="Node shape">
+                                    <option value="round-rectangle">Round Rectangle</option>
+                                    <option value="rectangle">Rectangle</option>
+                                    <option value="ellipse">Ellipse / Circle</option>
+                                    <option value="diamond">Diamond</option>
+                                    <option value="hexagon">Hexagon</option>
+                                    <option value="barrel">Barrel</option>
+                                </select>
+                                <select id="edge-arrow-select" class="type-filter" title="Edge arrow">
+                                    <option value="triangle">Arrow (triangle)</option>
+                                    <option value="none">No Arrow</option>
+                                    <option value="circle">Circle</option>
+                                    <option value="vee">Vee</option>
+                                    <option value="tee">Tee</option>
+                                </select>
+                                <select id="edge-curve-select" class="type-filter" title="Edge curve style">
+                                    <option value="bezier">Curved</option>
+                                    <option value="straight">Straight</option>
+                                    <option value="segments">Segments</option>
+                                    <option value="unbundled-bezier">Unbundled</option>
+                                </select>
+                                <select id="layout-selector" class="type-filter">
+                                    <option value="mindmap">Mindmap Layout</option>
+                                    <option value="dagre">Hierarchy Layout</option>
+                                    <option value="grid">Grid Layout</option>
+                                    <option value="circle">Circle Layout</option>
+                                </select>
+                            </div>
+                            <button id="pin-top-controls" class="btn btn-secondary" title="Pin Top Bar">📌</button>
+                            <button id="more-controls" class="btn" aria-haspopup="true" aria-expanded="false" title="More">⋯</button>
+                    </div>
+                </div>
+
+                <!-- Side toolbar: actions moved here to keep top bar clean -->
+                <div class="side-toolbar" role="toolbar" aria-label="Graph actions">
+                        <button id="expand-all" class="btn" title="Expand All"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-expand"></use></svg></span><span class="btn-label">Expand</span></button>
+                        <button id="collapse-all" class="btn btn-secondary" title="Collapse All"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-collapse"></use></svg></span><span class="btn-label">Collapse</span></button>
+                        <button id="fit-view" class="btn btn-secondary" title="Fit View"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-fit"></use></svg></span><span class="btn-label">Fit</span></button>
+                        <button id="zoom-in" class="btn btn-secondary" title="Zoom In"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-zoom-in"></use></svg></span><span class="btn-label">Zoom+</span></button>
+                        <button id="zoom-out" class="btn btn-secondary" title="Zoom Out"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-zoom-out"></use></svg></span><span class="btn-label">Zoom-</span></button>
+                        <button id="zoom-reset" class="btn btn-secondary" title="Reset Zoom"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-reset"></use></svg></span><span class="btn-label">Reset</span></button>
+                        <button id="add-node" class="btn btn-secondary" title="Add Node"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-add"></use></svg></span><span class="btn-label">Add</span></button>
+                        <button id="export-png" class="btn btn-secondary" title="Export PNG"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-image"></use></svg></span><span class="btn-label">PNG</span></button>
+                        <button id="export-json" class="btn btn-secondary" title="Export JSON"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-file"></use></svg></span><span class="btn-label">JSON</span></button>
+                        <button id="download-btn" class="btn btn-secondary" title="Download"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-download"></use></svg></span><span class="btn-label">Save</span></button>
+                        <button id="sidebar-toggle" class="btn btn-secondary" title="Toggle Sidebar"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-sidebar"></use></svg></span><span class="btn-label">Sidebar</span></button>
+                        <button id="fullscreen-toggle" class="btn btn-secondary" title="Toggle Fullscreen"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-fullscreen"></use></svg></span><span class="btn-label">FS</span></button>
+                        <button id="help-btn" class="btn btn-secondary" title="Help"><span class="btn-icon"><svg aria-hidden="true"><use href="#icon-help"></use></svg></span><span class="btn-label">Help</span></button>
+                    <div id="node-stats" style="margin-top:12px; font-size:12px; color:var(--text-secondary);">Nodes: 0, Edges: 0</div>
+                </div>
+
+                <!-- Cytoscape Container -->
+                    <div id="cy"></div>
+                    </div>
+
+                <!-- Splitter -->
+                <div id="splitter" class="splitter" title="Drag to resize or click to toggle sidebar" aria-hidden="false"></div>
+
+                <!-- Sidebar (30%) -->
+            <div class="sidebar">
+                <!-- Project Information -->
+                <div id="project-info"></div>
+
+                <!-- Navigation Breadcrumb -->
+                <div class="breadcrumb">
+                    <span class="breadcrumb-item active">Root</span>
+                </div>
+
+                <!-- Component Details -->
+                <div id="component-details">
+                    <div class="empty-state">
+                        <h3>Component Explorer</h3>
+                        <p>Hover over a component to see its details, or click to explore its structure.</p>
+                    </div>
+                </div>
+            </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="context-menu" role="menu" aria-hidden="true">
+        <div class="context-menu-item bg-action" data-action="add-node">➕ Add Node Here</div>
+        <div class="context-menu-item bg-action" data-action="add-note">📝 Add Note Here</div>
+        <div class="context-menu-item node-action" data-action="connect">🔗 Connect</div>
+        <div class="context-menu-item node-action" data-action="rename">✏️ Rename</div>
+        <div class="context-menu-item node-action" data-action="edit-desc">📝 Edit Description</div>
+        <div class="context-menu-item node-action" data-action="remove-edge">🗑️ Remove Connection</div>
+        <div class="context-menu-item node-action" data-action="remove-node">🚮 Delete Node</div>
+        <div class="context-menu-item node-action" data-action="add-comment">💬 Add Comment</div>
+    </div>
+
+    <!-- Embedded JavaScript -->
+    <script>
+        // Architecture Visualization with Cytoscape.js
+
+        // Register Dagre extension
+        if (typeof cytoscape !== 'undefined' && typeof cytoscapeDagre !== 'undefined') {
+            cytoscape.use(cytoscapeDagre);
+        } else if (typeof window !== 'undefined') {
+            // Wait for libraries to load
+            document.addEventListener('DOMContentLoaded', function () {
+                if (typeof cytoscape !== 'undefined' && typeof cytoscapeDagre !== 'undefined') {
+                    cytoscape.use(cytoscapeDagre);
+                }
+            });
+        }
+
+        class ArchitectureViewer {
+            constructor(containerId, data) {
+                this.container = document.getElementById(containerId);
+                this.architectureData = data;
+                this.cy = null;
+                this.state = {
+                    hoveredNode: null,
+                    selectedNode: null,
+                    visibleNodes: new Set(),
+                    navigationPath: ['root'],
+                    currentLevel: 0,
+                    maxLevel: 0,
+                    contextMenuTarget: null,
+                    contextMenuPosition: null
+                };
+
+                // Defaults for mindmap-style controls
+                this.state.defaultEdge = { arrow: 'triangle', curve: 'bezier' };
+                this.state.defaultNodeShape = 'round-rectangle';
+
+                // Connection Mode State
+                this.connectionMode = {
+                    active: false,
+                    sourceNode: null
+                };
+
+                this.currentLayout = null;
+
+                this.init();
+            }
+
+            init() {
+                this.setupCytoscape();
+                this.setupEventHandlers();
+                this.setupContextMenuHandlers(); // Initialize context menu
+                this.calculateMaxLevel(); // Calculate the maximum hierarchy depth
+                this.initialLayout();
+                this.updateProjectHeader();
+            }
+
+            setupCytoscape() {
+                // Process data for Cytoscape
+                const elements = this.processArchitectureData();
+
+                this.cy = cytoscape({
+                    container: this.container,
+                    elements: elements,
+                    style: this.getStylesheet(),
+                    layout: { name: 'grid' }, // Will be replaced with proper layout
+
+                    // Simple, clean settings - no fancy stuff
+                    minZoom: 0.1,
+                    maxZoom: 3,
+                    zoomingEnabled: true,
+                    panningEnabled: true,
+                    boxSelectionEnabled: false,
+                    selectionType: 'single',
+                    autoungrabify: false,
+                    autounselectify: false
+                });
+            }
+
+            processArchitectureData() {
+                const processedNodes = [];
+                const nodeMap = new Map();
+
+                // 1. Process explicit nodes
+                if (this.architectureData.nodes) {
+                    this.architectureData.nodes.forEach(node => {
+                        if (!node.id) return;
+                        nodeMap.set(node.id, true);
+
+                        // Merge explicit properties with spread data
+                        const safeDetails = (this.architectureData.details && this.architectureData.details[node.id]) || {};
+
+                        processedNodes.push({
+                            group: 'nodes',
+                            data: {
+                                id: node.id,
+                                ...node.data, // Spread all properties from data object
+                                details: safeDetails
+                            },
+                            classes: (node.data && node.data.type) || 'default'
+                        });
+                    });
+                }
+
+                // 2. Process edges and detect missing nodes
+                const edges = [];
+                if (this.architectureData.edges) {
+                    this.architectureData.edges.forEach(edge => {
+                        if (!edge || !edge.source || !edge.target) return;
+
+                        // Check and auto-create missing nodes
+                        [edge.source, edge.target].forEach(nodeId => {
+                            if (!nodeMap.has(nodeId)) {
+                                console.warn(`Auto-creating missing node from edge: ${nodeId}`);
+                                nodeMap.set(nodeId, true);
+                                processedNodes.push({
+                                    group: 'nodes',
+                                    data: {
+                                        id: nodeId,
+                                        label: nodeId,
+                                        type: 'default',
+                                        description: 'Implicitly created node.',
+                                        summary: 'This node was inferred from connections.'
+                                    },
+                                    classes: 'default'
+                                });
+                            }
+                        });
+
+                        // preserve arrow/curve metadata if present
+                        const edgeClasses = (edge && (edge.arrow || edge.curve)) ? `connects arrow-${edge.arrow || 'triangle'} curve-${edge.curve || 'bezier'}` : 'connects';
+                        edges.push({
+                            group: 'edges',
+                            data: {
+                                id: `${edge.source}-${edge.target}`,
+                                source: edge.source,
+                                target: edge.target,
+                                arrow: edge.arrow,
+                                curve: edge.curve
+                            },
+                            classes: edgeClasses
+                        });
+                    });
+                }
+
+                return [...processedNodes, ...edges];
+            }
+
+            getStylesheet() {
+                return [
+                    {
+                        selector: 'node',
+                        style: {
+                            'background-color': '#66BB6A',
+                            'label': 'data(label)',
+                            'text-valign': 'center',
+                            'text-halign': 'center',
+                            'color': '#fff',
+                            'font-size': '11px', // Normal readable size
+                            'font-weight': '600',
+                            'font-family': 'Inter, sans-serif',
+                            'width': '85px', // Increased from 70px to better fit text
+                            'height': '85px', // Increased from 70px
+                            'border-width': '2px', // Normal border
+                            'border-color': '#4CAF50',
+                            'text-wrap': 'wrap',
+                            'text-max-width': '80px', // Adjusted for larger nodes
+                            'overlay-opacity': 0,
+                            'transition-property': 'background-color, border-color, border-width',
+                            'transition-duration': '0.3s',
+                            'shape': 'round-rectangle'
+                        }
+                    },
+
+                    {
+                        selector: 'node.application',
+                        style: {
+                            'background-color': '#2196F3',
+                            'border-color': '#1976D2',
+                            'width': '95px', // Increased for main applications
+                            'height': '95px',
+                            'font-size': '12px'
+                        }
+                    },
+
+                    {
+                        selector: 'node.backend',
+                        style: {
+                            'background-color': '#FF5722',
+                            'border-color': '#D84315',
+                            'shape': 'round-rectangle'
+                        }
+                    },
+
+                    {
+                        selector: 'node.component',
+                        style: {
+                            'background-color': '#9C27B0',
+                            'border-color': '#7B1FA2'
+                        }
+                    },
+
+                    {
+                        selector: 'node.entry',
+                        style: {
+                            'background-color': '#FF9800',
+                            'border-color': '#F57C00',
+                            'shape': 'diamond',
+                            'width': '90px', // Increased for better text fit
+                            'height': '90px'
+                        }
+                    },
+
+                    {
+                        selector: 'node.frontend',
+                        style: {
+                            'background-color': '#4CAF50',
+                            'border-color': '#388E3C',
+                            'shape': 'round-rectangle'
+                        }
+                    },
+
+                    {
+                        selector: 'node.database',
+                        style: {
+                            'background-color': '#795548',
+                            'border-color': '#5D4037',
+                            'shape': 'barrel',
+                            'width': '90px', // Increased for better text fit
+                            'height': '90px'
+                        }
+                    },
+
+                    {
+                        selector: 'node.data',
+                        style: {
+                            'background-color': '#607D8B',
+                            'border-color': '#455A64',
+                            'shape': 'barrel'
+                        }
+                    },
+
+                    {
+                        selector: 'node.utility',
+                        style: {
+                            'background-color': '#607D8B',
+                            'border-color': '#455A64',
+                            'shape': 'hexagon'
+                        }
+                    },
+
+                    // SUBTLE HOVER AND INTERACTION STATES
+                    {
+                        selector: 'node.highlighted',
+                        style: {
+                            'border-width': '3px',
+                            'border-color': '#FFC107', // Subtle yellow highlight
+                            'transition-duration': '0.2s'
+                        }
+                    },
+
+                    {
+                        selector: 'node:hover',
+                        style: {
+                            'border-width': '3px'
+                        }
+                    },
+
+                    {
+                        selector: 'node:active',
+                        style: {
+                            'overlay-opacity': 0.1,
+                            'overlay-color': '#000'
+                        }
+                    },
+
+                    {
+                        selector: 'node:selected',
+                        style: {
+                            'border-width': '4px',
+                            'border-color': '#333'
+                        }
+                    },
+
+                    // ENHANCED EDGE STYLES with better visibility
+                    {
+                        selector: 'edge',
+                        style: {
+                            'curve-style': 'bezier', // Curved edges for better readability
+                            'target-arrow-shape': 'triangle',
+                            'line-color': '#666666', // Lighter color for better visibility
+                            'target-arrow-color': '#666666',
+                            'width': '3px', // 🔧 THICKER LINES (was 2px)
+                            'target-arrow-size': '15px', // 🔧 BIGGER ARROWS (was 10px)
+                            'arrow-scale': 1.5, // 🔧 LARGER ARROW SCALE (was 1.2)
+                            'control-point-step-size': '40px', // Normal curve control
+                            'overlay-opacity': 0,
+                            'opacity': 1, // Full opacity for clear visibility
+                            'transition-property': 'line-color, target-arrow-color, width, opacity',
+                            'transition-duration': '0.3s'
+                        }
+                    },
+
+                    // Edge type-specific styles with normal colors
+                    {
+                        selector: 'edge.dependency',
+                        style: {
+                            'line-color': '#2196F3',
+                            'target-arrow-color': '#2196F3'
+                        }
+                    },
+
+                    {
+                        selector: 'edge.uses',
+                        style: {
+                            'line-color': '#4CAF50',
+                            'target-arrow-color': '#4CAF50',
+                            'line-style': 'dashed',
+                            'line-dash-pattern': [6, 3]
+                        }
+                    },
+
+                    {
+                        selector: 'edge.contains',
+                        style: {
+                            'line-color': '#9C27B0',
+                            'target-arrow-color': '#9C27B0',
+                            'width': '3px' // Slightly thicker for containment
+                        }
+                    },
+
+                    {
+                        selector: 'edge.connects',
+                        style: {
+                            'line-color': '#FF9800',
+                            'target-arrow-color': '#FF9800'
+                        }
+                    },
+
+                    // Subtle highlighted edges
+                    {
+                        selector: 'edge.highlighted',
+                        style: {
+                            'line-color': '#FFC107',
+                            'target-arrow-color': '#FFC107',
+                            'width': '3px',
+                            'opacity': 1,
+                            'transition-duration': '0.2s'
+                        }
+                    },
+
+                    // Edge hover effects
+                    {
+                        selector: 'edge:hover',
+                        style: {
+                            'width': '3px',
+                            'opacity': 1
+                        }
+                    },
+
+                    // Edge arrow-type classes
+                    {
+                        selector: 'edge.arrow-none',
+                        style: {
+                            'target-arrow-shape': 'none'
+                        }
+                    },
+                    {
+                        selector: 'edge.arrow-triangle',
+                        style: {
+                            'target-arrow-shape': 'triangle'
+                        }
+                    },
+                    {
+                        selector: 'edge.arrow-circle',
+                        style: {
+                            'target-arrow-shape': 'circle'
+                        }
+                    },
+                    {
+                        selector: 'edge.arrow-vee',
+                        style: {
+                            'target-arrow-shape': 'vee'
+                        }
+                    },
+                    {
+                        selector: 'edge.arrow-tee',
+                        style: {
+                            'target-arrow-shape': 'tee'
+                        }
+                    },
+
+                    // Edge curve style classes
+                    {
+                        selector: 'edge.curve-straight',
+                        style: {
+                            'curve-style': 'straight'
+                        }
+                    },
+                    {
+                        selector: 'edge.curve-bezier',
+                        style: {
+                            'curve-style': 'bezier'
+                        }
+                    },
+                    {
+                        selector: 'edge.curve-segments',
+                        style: {
+                            'curve-style': 'segments'
+                        }
+                    },
+                    {
+                        selector: 'edge.curve-unbundled-bezier',
+                        style: {
+                            'curve-style': 'unbundled-bezier'
+                        }
+                    },
+
+                    // Dimmed elements for interactive highlighting
+                    {
+                        selector: '.dimmed',
+                        style: {
+                            'opacity': 0.25
+                        }
+                    },
+
+                    // Hidden elements
+                    {
+                        selector: '.hidden',
+                        style: {
+                            'display': 'none'
+                        }
+                    }
+                ];
+            }
+
+            setupEventHandlers() {
+                // Subtle node hover highlighting without dimming others
+                this.cy.on('mouseover', 'node', (event) => {
+                    const node = event.target;
+
+                    // Just highlight the hovered node subtly
+                    node.addClass('highlighted');
+
+                    // Also handle component details
+                    this.handleNodeHover(node);
+
+                    // Show enhanced tooltip
+                    this.showNodeTooltip(node, event);
+                });
+
+                this.cy.on('mouseout', 'node', (event) => {
+                    const node = event.target;
+
+                    // Remove highlighting from the node
+                    node.removeClass('highlighted');
+
+                    // Clear other highlights
+                    this.clearHighlights();
+                    this.hideTooltips();
+                });
+
+                // Simple edge hover effects without dimming
+                this.cy.on('mouseover', 'edge', (event) => {
+                    const edge = event.target;
+
+                    // Just highlight the edge
+                    edge.addClass('highlighted');
+
+                    this.showEdgeTooltip(edge, event);
+                });
+
+                this.cy.on('mouseout', 'edge', (event) => {
+                    const edge = event.target;
+                    edge.removeClass('highlighted');
+                    this.hideTooltips();
+                });
+
+                // Node click with enhanced interaction
+                this.cy.on('tap', 'node', (event) => {
+                    const node = event.target;
+
+                    // If in connection mode, handle connection
+                    if (this.connectionMode.active) {
+                        this.completeConnection(node);
+                    } else {
+                        this.handleNodeClick(node);
+                    }
+                });
+
+                // Context Menu Event (Right-Click)
+                this.cy.on('cxttap', 'node', (event) => {
+                    this.showContextMenu(event.target, event.originalEvent, false);
+                });
+
+                // Background Context Menu
+                this.cy.on('cxttap', (event) => {
+                    if (event.target === this.cy) {
+                        this.showContextMenu(null, event.originalEvent, true);
+                    }
+                });
+
+                // Background click
+                this.cy.on('tap', (event) => {
+                    if (event.target === this.cy) {
+                        this.clearSelection();
+                        this.hideContextMenu(); // Hide context menu on background click
+                    }
+                });
+
+                // Enhanced keyboard shortcuts
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'r' || event.key === 'R') {
+                        this.applyLayout();
+                    } else if (event.key === 'f' || event.key === 'F') {
+                        this.cy.fit(null, 50);
+                    } else if (event.key === 'Escape') {
+                        this.cy.elements().removeClass('dimmed highlighted connected');
+                        this.hideTooltips();
+                        this.clearSelection();
+                    } else if (event.key === 'c' || event.key === 'C') {
+                        this.cy.center();
+                    }
+                });
+
+                // Add Node Button
+                const addNodeBtn = document.getElementById('add-node');
+                if (addNodeBtn) {
+                    addNodeBtn.addEventListener('click', () => {
+                        this.promptAddNode();
+                    });
+                }
+
+                // Download Button
+                const downloadBtn = document.getElementById('download-btn');
+                if (downloadBtn) {
+                    downloadBtn.addEventListener('click', () => {
+                        this.downloadGraph();
+                    });
+                }
+
+                // Export PNG Button
+                const exportPngBtn = document.getElementById('export-png');
+                if (exportPngBtn) {
+                    exportPngBtn.addEventListener('click', () => {
+                        this.exportPNG();
+                    });
+                }
+
+                // Search Input
+                const searchInput = document.getElementById('search-input');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        const q = e.target.value.trim();
+                        this.searchNodes(q);
+                    });
+                }
+
+                // Type Filter
+                const typeFilter = document.getElementById('type-filter');
+                if (typeFilter) {
+                    typeFilter.addEventListener('change', (e) => {
+                        const t = e.target.value;
+                        this.filterByType(t);
+                    });
+                }
+
+                // Node Shape Selector
+                const nodeShapeSelect = document.getElementById('node-shape-select');
+                if (nodeShapeSelect) {
+                    nodeShapeSelect.addEventListener('change', (e) => {
+                        const shape = e.target.value;
+                        this.state.defaultNodeShape = shape;
+                        // Apply to selected node if any
+                        if (this.state.selectedNode) this.setSelectedNodeShape(shape);
+                    });
+                    // set initial value
+                    nodeShapeSelect.value = this.state.defaultNodeShape;
+                }
+
+                // Edge Arrow Selector - update default and apply to selected/all edges immediately
+                const edgeArrowSelect = document.getElementById('edge-arrow-select');
+                if (edgeArrowSelect) {
+                    edgeArrowSelect.addEventListener('change', (e) => {
+                        const val = e.target.value;
+                        this.state.defaultEdge.arrow = val;
+
+                        try {
+                            // Apply to selected edges if any; otherwise apply to all edges
+                            const edges = this.cy.edges(':selected').length > 0 ? this.cy.edges(':selected') : this.cy.edges();
+                            edges.forEach(edge => {
+                                edge.data('arrow', val);
+                                // Remove other arrow classes then add new
+                                edge.removeClass('arrow-triangle arrow-none arrow-circle arrow-vee arrow-tee');
+                                edge.addClass(`arrow-${val}`);
+                                // Also set Cytoscape style directly for immediate effect
+                                edge.style('target-arrow-shape', val === 'none' ? 'none' : val);
+                            });
+                        } catch (err) {
+                            console.warn('Applying arrow to edges failed', err);
+                        }
+                    });
+                    edgeArrowSelect.value = this.state.defaultEdge.arrow;
+                }
+
+                // Edge Curve Selector - update default and apply to selected/all edges immediately
+                const edgeCurveSelect = document.getElementById('edge-curve-select');
+                if (edgeCurveSelect) {
+                    edgeCurveSelect.addEventListener('change', (e) => {
+                        const val = e.target.value;
+                        this.state.defaultEdge.curve = val;
+
+                        try {
+                            const edges = this.cy.edges(':selected').length > 0 ? this.cy.edges(':selected') : this.cy.edges();
+                            edges.forEach(edge => {
+                                edge.data('curve', val);
+                                edge.removeClass('curve-straight curve-bezier curve-segments curve-unbundled-bezier');
+                                edge.addClass(`curve-${val}`);
+                                // Also set curve-style directly for immediate effect
+                                let curveStyle = 'bezier';
+                                if (val === 'straight') curveStyle = 'straight';
+                                else if (val === 'segments') curveStyle = 'segments';
+                                else if (val === 'unbundled-bezier') curveStyle = 'unbundled-bezier';
+                                edge.style('curve-style', curveStyle);
+                            });
+                        } catch (err) {
+                            console.warn('Applying curve to edges failed', err);
+                        }
+                    });
+                    edgeCurveSelect.value = this.state.defaultEdge.curve;
+                }
+
+                // Layout selector - switch between mindmap/hierarchy/grid/circle
+                const layoutSelect = document.getElementById('layout-selector');
+                if (layoutSelect) {
+                    layoutSelect.addEventListener('change', (e) => {
+                        const v = e.target.value;
+                        if (v === 'mindmap') {
+                            this.architectureData.metadata = this.architectureData.metadata || {};
+                            this.architectureData.metadata.contentType = 'mindmap';
+                            this.applyLayout();
+                        } else if (v === 'dagre') {
+                            this.architectureData.metadata = this.architectureData.metadata || {};
+                            this.architectureData.metadata.contentType = 'hierarchy';
+                            this.applyLayout();
+                        } else if (v === 'grid') {
+                            try { this.cy.layout({ name: 'grid', animate: true }).run(); } catch (e) { console.warn(e); }
+                        } else if (v === 'circle') {
+                            try { this.cy.layout({ name: 'circle', animate: true }).run(); } catch (e) { console.warn(e); }
+                        }
+                    });
+
+                    // Set initial selection based on metadata
+                    try {
+                        const metaType = (this.architectureData.metadata && this.architectureData.metadata.contentType) || '';
+                        if (metaType === 'mindmap') layoutSelect.value = 'mindmap';
+                        else layoutSelect.value = 'dagre';
+                    } catch (e) { /* ignore */ }
+                }
+
+                // Sidebar Toggle
+                const sidebarToggle = document.getElementById('sidebar-toggle');
+                if (sidebarToggle) {
+                    sidebarToggle.addEventListener('click', () => {
+                        this.toggleSidebar();
+                        sidebarToggle.textContent = document.querySelector('.sidebar').classList.contains('collapsed') ? '➡️ Show Sidebar' : '⬅️ Hide Sidebar';
+                    });
+                }
+            }
+
+            handleNodeHover(node) {
+                this.state.hoveredNode = node;
+
+                // Highlight connected elements
+                const connectedEdges = node.connectedEdges();
+                connectedEdges.addClass('highlighted');
+
+                // Update sidebar
+                this.updateSidebar(node);
+            }
+
+            handleNodeClick(node) {
+                this.state.selectedNode = node;
+
+                // Check if node has children in hierarchy
+                const nodeId = node.id();
+                const children = this.architectureData.hierarchy[nodeId];
+
+                if (children && children.length > 0) {
+                    this.toggleNodeChildren(node, children);
+                }
+
+                // Update sidebar with permanent selection
+                this.updateSidebar(node);
+                // Sync node-shape-select UI with selected node's shape
+                try {
+                    const sel = document.getElementById('node-shape-select');
+                    if (sel) {
+                        const shape = node.style('shape') || node.data('shape') || this.state.defaultNodeShape;
+                        sel.value = shape;
+                    }
+                } catch (e) { /* ignore */ }
+            }
+
+            toggleNodeChildren(parentNode, childrenIds) {
+                const parentId = parentNode.id();
+
+                // Check if children are currently visible
+                const firstChild = this.cy.getElementById(childrenIds[0]);
+                const areChildrenVisible = firstChild.length > 0 && !firstChild.hasClass('hidden');
+
+                if (areChildrenVisible) {
+                    // Hide children
+                    this.hideNodeChildren(childrenIds);
+                } else {
+                    // Show children
+                    this.showNodeChildren(childrenIds);
+                }
+
+                // Re-layout after visibility changes
+                this.applyLayout();
+            }
+
+            showNodeChildren(childrenIds) {
+                childrenIds.forEach(childId => {
+                    const childNode = this.cy.getElementById(childId);
+                    if (childNode.length > 0) {
+                        childNode.removeClass('hidden');
+                        this.state.visibleNodes.add(childId);
+                    }
+                });
+            }
+
+            hideNodeChildren(childrenIds) {
+                // Recursively hide children and their descendants
+                const toHide = new Set();
+
+                const addDescendants = (nodeId) => {
+                    toHide.add(nodeId);
+                    const children = this.architectureData.hierarchy[nodeId] || [];
+                    children.forEach(addDescendants);
+                };
+
+                childrenIds.forEach(addDescendants);
+
+                toHide.forEach(nodeId => {
+                    const node = this.cy.getElementById(nodeId);
+                    if (node.length > 0) {
+                        node.addClass('hidden');
+                        this.state.visibleNodes.delete(nodeId);
+                    }
+                });
+            }
+
+            clearHighlights() {
+                this.cy.edges().removeClass('highlighted');
+                if (!this.state.selectedNode) {
+                    this.updateSidebar(null);
+                }
+            }
+
+            clearSelection() {
+                this.state.selectedNode = null;
+                this.updateSidebar(null);
+            }
+
+            // --- Context Menu & Editing Methods ---
+
+            setupContextMenuHandlers() {
+                const menu = document.getElementById('context-menu');
+                if (!menu) return;
+
+                // Hide menu on any click elsewhere
+                document.addEventListener('click', (e) => {
+                    if (!menu.contains(e.target)) {
+                        this.hideContextMenu();
+                    }
+                });
+
+                // Helper to find action element
+                const getActionElement = (el) => {
+                    while (el && el !== menu) {
+                        if (el.classList.contains('context-menu-item')) return el;
+                        el = el.parentElement;
+                    }
+                    return null;
+                };
+
+                // Single event listener for the menu
+                menu.addEventListener('click', (e) => {
+                    const item = getActionElement(e.target);
+                    if (!item) return;
+
+                    const action = item.dataset.action;
+                    const isBackground = item.classList.contains('bg-action');
+
+                    if (isBackground) {
+                        this.handleBackgroundAction(action, this.state.contextMenuPosition);
+                    } else if (this.state.contextMenuTarget) {
+                        this.handleContextAction(action, this.state.contextMenuTarget);
+                    }
+
+                    this.hideContextMenu();
+                });
+            }
+
+            showContextMenu(target, event, isBackground = false) {
+                const menu = document.getElementById('context-menu');
+                if (!menu) return;
+
+                event.preventDefault(); // update: prevent default browser context menu
+
+                // Position the menu
+                const x = event.clientX;
+                const y = event.clientY;
+
+                menu.style.left = `${x}px`;
+                menu.style.top = `${y}px`;
+                menu.style.display = 'block'; // Ensure it's visible for positioning
+
+                // Store state
+                this.state.contextMenuTarget = target;
+
+                // For background clicks, we need the raw position relative to the window
+                // but for addNode we might need to calculate graph coordinates later
+                this.state.contextMenuPosition = { x, y };
+
+                // Show/Hide items based on context (Node vs Background)
+                const nodeItems = menu.querySelectorAll('.node-action');
+                const bgItems = menu.querySelectorAll('.bg-action');
+
+                if (isBackground) {
+                    nodeItems.forEach(el => el.style.display = 'none');
+                    bgItems.forEach(el => el.style.display = 'block');
+                } else {
+                    nodeItems.forEach(el => el.style.display = 'block');
+                    bgItems.forEach(el => el.style.display = 'none');
+                }
+
+                // Trigger reflow for transition
+                menu.offsetHeight;
+                menu.style.opacity = '1';
+            }
+
+            hideContextMenu() {
+                const menu = document.getElementById('context-menu');
+                if (!menu) return;
+
+                menu.style.opacity = '0';
+                setTimeout(() => {
+                    if (menu.style.opacity === '0') {
+                        menu.style.display = 'none';
+                    }
+                }, 300);
+            }
+
+            handleBackgroundAction(action, position) {
+                if (action === 'add-node' || action === 'add-note') {
+                    // Convert rendered position (clientX/Y) to model position
+                    const pan = this.cy.pan();
+                    const zoom = this.cy.zoom();
+                    const container = this.cy.container();
+                    const rect = container.getBoundingClientRect();
+
+                    const modelPos = {
+                        x: (position.x - rect.left - pan.x) / zoom,
+                        y: (position.y - rect.top - pan.y) / zoom
+                    };
+
+                    if (action === 'add-node') this.promptAddNode(modelPos);
+                    else this.promptAddNote(modelPos);
+                }
+            }
+
+            handleContextAction(action, node) {
+                // Ensure we have the element, not just the ID if passed
+                if (typeof node === 'string') {
+                    node = this.cy.getElementById(node);
+                }
+
+                switch (action) {
+                    case 'connect':
+                        this.startConnectionMode(node);
+                        break;
+                    case 'rename':
+                        this.promptRenameNode({ nodeId: node.id(), currentLabel: node.data('label') });
+                        break;
+                    case 'edit-desc':
+                        this.promptEditDescription(node);
+                        break;
+                    case 'remove-edge':
+                        this.promptRemoveConnection(node);
+                        break;
+                    case 'remove-node':
+                        this.promptRemoveNode(node);
+                        break;
+                    case 'add-comment':
+                        this.promptAddComment(node);
+                        break;
+                }
+            }
+
+            promptAddNode(position = null) {
+                // Auto-generate ID based on timestamp
+                const id = 'node_' + Date.now();
+
+                const label = prompt("Enter Node Label (e.g., 'New Component'):", "New Node");
+                if (!label) return;
+
+                const description = prompt("Enter Description:", "A new added node.");
+
+                this.addNode({
+                    id: id,
+                    label: label,
+                    description: description,
+                    position: position // Pass position if available
+                });
+            }
+
+            addNode(nodeInfo) {
+                // Add to internal data model
+                const newNode = {
+                    id: nodeInfo.id,
+                    data: {
+                        label: nodeInfo.label,
+                        type: 'default',
+                        description: nodeInfo.description,
+                        summary: nodeInfo.description
+                    }
+                };
+                if (!this.architectureData.nodes) this.architectureData.nodes = [];
+                this.architectureData.nodes.push(newNode);
+
+                // Add to Cytoscape
+                const cyNode = {
+                    group: 'nodes',
+                    data: Object.assign({ id: newNode.id }, newNode.data, { shape: this.state.defaultNodeShape }),
+                    position: nodeInfo.position ? nodeInfo.position : { x: 0, y: 0 },
+                    classes: 'default'
+                };
+                this.cy.add(cyNode);
+
+                // Apply shape style immediately if possible
+                try {
+                    const added = this.cy.getElementById(newNode.id);
+                    if (added && added.length > 0) added.style('shape', this.state.defaultNodeShape);
+                } catch (e) { console.warn('apply node shape failed', e); }
+
+this.updateNodeStats();
+
+// Apply layout ONLY if no position was provided, otherwise we want it to stay where placed
+
+                if (!nodeInfo.position) {
+                    this.applyLayout();
+                }
+
+                // Select the new node
+                const addedNode = this.cy.getElementById(newNode.id);
+                this.handleNodeClick(addedNode);
+                if (!nodeInfo.position) {
+                    this.cy.center(addedNode);
+                }
+            }
+
+            promptRenameNode(detail) {
+                const nodeId = detail.nodeId || detail; // Handle object or string
+                const node = this.cy.getElementById(nodeId);
+                if (node.length === 0) return;
+
+                const currentLabel = node.data('label');
+                const newLabel = prompt("Rename Node:", currentLabel);
+
+                if (newLabel && newLabel !== currentLabel) {
+                    node.data('label', newLabel);
+                    // Update internal data
+                    this.updateNodeData(nodeId, { label: newLabel });
+                    // Update sidebar if visible
+                    if (this.state.selectedNode && this.state.selectedNode.id() === nodeId) {
+                        this.updateSidebar(node);
+                    }
+                }
+            }
+
+            promptEditDescription(node) {
+                const currentDesc = node.data('description') || "";
+                const newDesc = prompt("Edit Description:", currentDesc);
+
+                if (newDesc !== null) {
+                    node.data('description', newDesc);
+                    this.updateNodeData(node.id(), { description: newDesc, summary: newDesc });
+                    // Update sidebar if visible
+                    if (this.state.selectedNode && this.state.selectedNode.id() === node.id()) {
+                        this.updateSidebar(node);
+                    }
+                }
+            }
+
+            startConnectionMode(sourceNode) {
+                this.connectionMode = {
+                    active: true,
+                    sourceNode: sourceNode
+                };
+
+                sourceNode.addClass('connection-source');
+                this.cy.container().style.cursor = 'crosshair';
+
+                // Show notification (using simple alert for now, could be improved)
+                alert(`Select a target node to connect from "${sourceNode.data('label')}"`);
+            }
+
+            completeConnection(targetNode) {
+                if (!this.connectionMode.active) return;
+
+                const sourceNode = this.connectionMode.sourceNode;
+
+                // Prevent self-loops if needed
+                if (sourceNode.id() === targetNode.id()) {
+                    alert("Cannot connect a node to itself.");
+                    this.clearConnectionMode();
+                    return;
+                }
+
+                // Add edge
+                this.addEdge(sourceNode.id(), targetNode.id());
+
+                this.clearConnectionMode();
+            }
+
+            clearConnectionMode() {
+                if (this.connectionMode.sourceNode) {
+                    this.connectionMode.sourceNode.removeClass('connection-source');
+                }
+                this.connectionMode = { active: false, sourceNode: null };
+                this.cy.container().style.cursor = 'default';
+            }
+
+            addEdge(sourceId, targetId) {
+                const edgeId = `e-${sourceId}-${targetId}-${Date.now()}`;
+
+                // Check if edge already exists
+                if (this.cy.edges(`[source = "${sourceId}"][target = "${targetId}"]`).length > 0) {
+                    alert("Connection already exists!");
+                    return;
+                }
+
+                const arrow = (this.state && this.state.defaultEdge && this.state.defaultEdge.arrow) ? this.state.defaultEdge.arrow : 'triangle';
+                const curve = (this.state && this.state.defaultEdge && this.state.defaultEdge.curve) ? this.state.defaultEdge.curve : 'bezier';
+
+                const newEdge = {
+                    group: 'edges',
+                    data: {
+                        id: edgeId,
+                        source: sourceId,
+                        target: targetId,
+                        type: 'connects',
+                        arrow: arrow,
+                        curve: curve
+                    },
+                    classes: `connects arrow-${arrow} curve-${curve}`
+                };
+
+                this.cy.add(newEdge);
+
+                this.updateNodeStats();
+
+                // Update internal data
+                this.architectureData.edges.push({
+                    id: edgeId,
+                    source: sourceId,
+                    target: targetId,
+                    arrow: arrow,
+                    curve: curve
+                });
+
+                // Re-run layout to accommodate new edge (optional, might disturb view)
+                // this.applyLayout(); 
+            }
+
+            promptRemoveConnection(node) {
+                // Find connected edges
+                const edges = node.connectedEdges();
+                if (edges.length === 0) {
+                    alert("No connections to remove.");
+                    return;
+                }
+
+                // Build numbered list for prompt
+                let edgeList = `Select connection to remove from "${node.data('label')}":\n\n`;
+                const edgeArray = [];
+
+                edges.forEach((edge, index) => {
+                    const otherNode = edge.source().id() === node.id() ? edge.target() : edge.source();
+                    const direction = edge.source().id() === node.id() ? '→' : '←';
+                    edgeList += `${index + 1}. ${direction} ${otherNode.data('label')}\n`;
+                    edgeArray.push(edge);
+                });
+
+                edgeList += `\nEnter number (1-${edges.length}) or press Cancel:`;
+
+                const input = prompt(edgeList);
+                if (input) {
+                    const selectedIndex = parseInt(input) - 1;
+                    if (selectedIndex >= 0 && selectedIndex < edges.length) {
+                        const edgeToRemove = edgeArray[selectedIndex];
+                        this.cy.remove(edgeToRemove);
+                        // Update internal data
+                        this.architectureData.edges = this.architectureData.edges.filter(e => e.id !== edgeToRemove.id());
+                        alert("Connection removed successfully!");
+                    } else {
+                        alert("Invalid selection.");
+                    }
+                }
+            }
+
+            promptRemoveNode(node) {
+                const label = node.data('label');
+                if (confirm(`Are you sure you want to delete the node "${label}" and all its connections?`)) {
+                    this.removeNode(node);
+                }
+            }
+
+            removeNode(node) {
+                const nodeId = node.id();
+
+                // Remove from internal data model - Nodes
+                this.architectureData.nodes = this.architectureData.nodes.filter(n => n.id !== nodeId);
+
+                // Remove from internal data model - Edges (both source and target)
+                this.architectureData.edges = this.architectureData.edges.filter(e => e.source !== nodeId && e.target !== nodeId);
+
+                // Remove from hierarchy (if present)
+                if (this.architectureData.hierarchy && this.architectureData.hierarchy[nodeId]) {
+                    delete this.architectureData.hierarchy[nodeId];
+                }
+
+                // Remove from parent lists in hierarchy
+                if (this.architectureData.hierarchy) {
+                    Object.keys(this.architectureData.hierarchy).forEach(parentKey => {
+                        this.architectureData.hierarchy[parentKey] = this.architectureData.hierarchy[parentKey].filter(childId => childId !== nodeId);
+                    });
+                }
+
+                // Remove from Cytoscape
+                this.cy.remove(node);
+
+                // Clear sidebar if selected
+                if (this.state.selectedNode && this.state.selectedNode.id() === nodeId) {
+                    this.clearSelection();
+                }
+            }
+
+            promptAddNote(position = null) {
+                const id = 'note_' + Date.now();
+                const text = prompt('Enter note text:', 'Note');
+                if (!text) return;
+
+                const newNode = {
+                    id: id,
+                    data: {
+                        label: text,
+                        type: 'note',
+                        description: text,
+                        summary: text
+                    }
+                };
+                if (!this.architectureData.nodes) this.architectureData.nodes = [];
+                this.architectureData.nodes.push(newNode);
+
+                const cyNode = {
+                    group: 'nodes',
+                    data: Object.assign({ id: newNode.id }, newNode.data, { shape: 'rectangle' }),
+                    position: position ? position : { x: 0, y: 0 },
+                    classes: 'note'
+                };
+                this.cy.add(cyNode);
+
+                try {
+                    const added = this.cy.getElementById(newNode.id);
+                    if (added && added.length > 0) added.style('shape', 'rectangle');
+                } catch (e) { console.warn('apply note shape failed', e); }
+
+                this.updateNodeStats();
+                if (!position) this.applyLayout();
+
+                const addedNode = this.cy.getElementById(newNode.id);
+                this.handleNodeClick(addedNode);
+                if (!position) this.cy.center(addedNode);
+            }
+
+            promptAddComment(node) {
+                if (typeof node === 'string') node = this.cy.getElementById(node);
+                if (!node || node.length === 0) return;
+                const comment = prompt('Add comment for "' + (node.data('label') || node.id()) + '":', '');
+                if (comment === null) return;
+
+                try {
+                    const existing = node.data('comments') || [];
+                    existing.push({ text: comment, time: Date.now() });
+                    node.data('comments', existing);
+
+                    // Persist in architectureData
+                    const nd = this.architectureData.nodes.find(n => n.id === node.id());
+                    if (nd) {
+                        if (!nd.data) nd.data = {};
+                        nd.data.comments = nd.data.comments || [];
+                        nd.data.comments.push({ text: comment, time: Date.now() });
+                    }
+
+                    alert('Comment added.');
+                    this.updateSidebar(node);
+                } catch (e) {
+                    console.warn('Could not add comment', e);
+                }
+            }
+
+            updateNodeData(nodeId, updates) {
+                const nodeData = this.architectureData.nodes.find(n => n.id === nodeId);
+                if (nodeData) {
+                    Object.assign(nodeData.data, updates);
+                }
+            }
+
+            updateNodeStats() {
+                try {
+                    const nodes = this.cy ? this.cy.nodes().length : (this.architectureData.nodes ? this.architectureData.nodes.length : 0);
+                    const edges = this.cy ? this.cy.edges().length : (this.architectureData.edges ? this.architectureData.edges.length : 0);
+                    const el = document.getElementById('node-stats');
+                    if (el) el.textContent = `Nodes: ${nodes}, Edges: ${edges}`;
+                } catch (e) { console.warn('updateNodeStats failed', e); }
+            }
+
+            updateSidebar(node) {
+                const sidebar = document.getElementById('component-details');
+
+                if (!node) {
+                    sidebar.innerHTML = `
+                <div class="empty-state">
+                    <h3>Component Explorer</h3>
+                    <p>Hover over a component to see its details, or click to explore its structure.</p>
+                </div>
+            `;
+                    return;
+                }
+
+                const nodeData = node.data();
+                const details = nodeData.details || {};
+                const metadata = this.architectureData.metadata || {};
+                const isTechnical = this.isTechnicalContent(metadata);
+
+                let sidebarHTML = `
+            <h3>${nodeData.label}</h3>
+            
+            <div class="detail-section" id="summary-section">
+                 <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="detail-label">Summary:</span>
+                    <button onclick="window.architectureViewer.enableEditMode('summary', '${nodeData.id}')" style="background:none; border:none; cursor:pointer; font-size:12px; color:#64B5F6;">✏️ Edit</button>
+                </div>
+                <p class="working-description" id="summary-text">${nodeData.summary || nodeData.description || 'No description available.'}</p>
+            </div>
+        `;
+
+                // Add content-specific sections based on content type
+                if (!isTechnical) {
+                    // Non-technical content (like democracy, history, etc.)
+                    sidebarHTML = this.addEducationalSections(sidebarHTML, details, nodeData);
+                } else {
+                    // Technical content (software architecture)
+                    sidebarHTML = this.addTechnicalSections(sidebarHTML, details);
+                }
+
+                sidebar.innerHTML = sidebarHTML;
+            }
+
+            isTechnicalContent(metadata) {
+                const technicalTypes = ['software', 'code', 'architecture', 'system', 'api', 'framework'];
+                const nonTechnicalTypes = ['educational', 'political-science', 'history', 'social', 'concept'];
+
+                if (metadata.contentType && nonTechnicalTypes.includes(metadata.contentType)) {
+                    return false;
+                }
+
+                if (metadata.topic && nonTechnicalTypes.includes(metadata.topic)) {
+                    return false;
+                }
+
+                if (metadata.contentType && technicalTypes.includes(metadata.contentType)) {
+                    return true;
+                }
+
+                // Default to technical for backward compatibility
+                return true;
+            }
+
+            addEducationalSections(sidebarHTML, details, nodeData) {
+                // Add educational content sections with comprehensive details
+
+                // Key Principles
+                if (nodeData.keyPrinciples && nodeData.keyPrinciples.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Key Principles:</span>
+                    <ul class="principles-list">
+                        ${nodeData.keyPrinciples.map(principle => `<li>${principle}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Key Functions
+                if (nodeData.keyFunctions && nodeData.keyFunctions.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Key Functions:</span>
+                    <ul class="functions-list">
+                        ${nodeData.keyFunctions.map(func => `<li>${func}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Key Responsibilities
+                if (nodeData.keyResponsibilities && nodeData.keyResponsibilities.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Key Responsibilities:</span>
+                    <ul class="responsibilities-list">
+                        ${nodeData.keyResponsibilities.map(resp => `<li>${resp}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Key Features
+                if (nodeData.keyFeatures && nodeData.keyFeatures.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Key Features:</span>
+                    <ul class="features-list">
+                        ${nodeData.keyFeatures.map(feature => `<li>${feature}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Powers
+                if (nodeData.powers && nodeData.powers.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Powers:</span>
+                    <ul class="powers-list">
+                        ${nodeData.powers.map(power => `<li>${power}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Key Powers
+                if (nodeData.keyPowers && nodeData.keyPowers.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Key Powers:</span>
+                    <ul class="key-powers-list">
+                        ${nodeData.keyPowers.map(power => `<li>${power}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Selection Method
+                if (nodeData.selectionMethod) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Selection Method:</span>
+                    <p class="selection-description">${nodeData.selectionMethod}</p>
+                </div>`;
+                }
+
+                // Accountability
+                if (nodeData.accountability) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Accountability:</span>
+                    <p class="accountability-description">${nodeData.accountability}</p>
+                </div>`;
+                }
+
+                // Term Length
+                if (nodeData.termLength) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Term Length:</span>
+                    <p class="term-description">${nodeData.termLength}</p>
+                </div>`;
+                }
+
+                // Composition
+                if (nodeData.composition) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Composition:</span>
+                    <p class="composition-description">${nodeData.composition}</p>
+                </div>`;
+                }
+
+                // Principle
+                if (nodeData.principle) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Core Principle:</span>
+                    <p class="principle-description">${nodeData.principle}</p>
+                </div>`;
+                }
+
+                // Structure
+                if (nodeData.structure) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Structure:</span>
+                    <p class="structure-description">${nodeData.structure}</p>
+                </div>`;
+                }
+
+                // Sovereignty
+                if (nodeData.sovereignty) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Sovereignty:</span>
+                    <p class="sovereignty-description">${nodeData.sovereignty}</p>
+                </div>`;
+                }
+
+                // Representation
+                if (nodeData.representation) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Representation:</span>
+                    <p class="representation-description">${nodeData.representation}</p>
+                </div>`;
+                }
+
+                // Special Powers
+                if (nodeData.specialPowers) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Special Powers:</span>
+                    <p class="special-powers-description">${nodeData.specialPowers}</p>
+                </div>`;
+                }
+
+                // Jurisdiction
+                if (nodeData.jurisdiction) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Jurisdiction:</span>
+                    <p class="jurisdiction-description">${nodeData.jurisdiction}</p>
+                </div>`;
+                }
+
+                // Independence
+                if (nodeData.independence) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Independence:</span>
+                    <p class="independence-description">${nodeData.independence}</p>
+                </div>`;
+                }
+
+                // Requirements
+                if (nodeData.requirements) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Requirements:</span>
+                    <p class="requirements-description">${nodeData.requirements}</p>
+                </div>`;
+                }
+
+                // Significance
+                if (nodeData.significance) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Significance:</span>
+                    <p class="significance-description">${nodeData.significance}</p>
+                </div>`;
+                }
+
+                // Democratic Role
+                if (nodeData.democraticRole) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Democratic Role:</span>
+                    <p class="democratic-role-description">${nodeData.democraticRole}</p>
+                </div>`;
+                }
+
+                // Key Components
+                if (nodeData.keyComponents && nodeData.keyComponents.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Key Components:</span>
+                    <ul class="components-list">
+                        ${nodeData.keyComponents.map(component => `<li>${component}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Historical Context
+                if (nodeData.historicalContext) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Historical Context:</span>
+                    <p class="context-description">${nodeData.historicalContext}</p>
+                </div>`;
+                }
+
+                // Advantages
+                if (nodeData.advantages && nodeData.advantages.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Advantages:</span>
+                    <ul class="advantages-list">
+                        ${nodeData.advantages.map(advantage => `<li>${advantage}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Mechanisms
+                if (nodeData.mechanisms && nodeData.mechanisms.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Mechanisms:</span>
+                    <ul class="mechanisms-list">
+                        ${nodeData.mechanisms.map(mechanism => `<li>${mechanism}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Types
+                if (nodeData.types && nodeData.types.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Types:</span>
+                    <ul class="types-list">
+                        ${nodeData.types.map(type => `<li>${type}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Characteristics
+                if (nodeData.characteristics && nodeData.characteristics.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Characteristics:</span>
+                    <ul class="characteristics-list">
+                        ${nodeData.characteristics.map(char => `<li>${char}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Effects
+                if (nodeData.effects) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Effects:</span>
+                    <p class="effects-description">${nodeData.effects}</p>
+                </div>`;
+                }
+
+                // Purpose
+                if (nodeData.purpose) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Purpose:</span>
+                    <p class="purpose-description">${nodeData.purpose}</p>
+                </div>`;
+                }
+
+                // Implementation
+                if (nodeData.implementation) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Implementation:</span>
+                    <p class="implementation-description">${nodeData.implementation}</p>
+                </div>`;
+                }
+
+                // Importance
+                if (nodeData.importance) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Importance:</span>
+                    <p class="importance-description">${nodeData.importance}</p>
+                </div>`;
+                }
+
+                // Challenges
+                if (nodeData.challenges) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Challenges:</span>
+                    <p class="challenges-description">${nodeData.challenges}</p>
+                </div>`;
+                }
+
+                // Benefits
+                if (nodeData.benefits) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Benefits:</span>
+                    <p class="benefits-description">${nodeData.benefits}</p>
+                </div>`;
+                }
+
+                // Concerns
+                if (nodeData.concerns) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Concerns:</span>
+                    <p class="concerns-description">${nodeData.concerns}</p>
+                </div>`;
+                }
+
+                // Rich Food Sources (for vitamins) - supports both richestFoods and richFoods fields
+                if (nodeData.richestFoods && nodeData.richestFoods.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Rich Food Sources:</span>
+                    <ul class="rich-foods-list">
+                        ${nodeData.richestFoods.map(food => `<li>${food}</li>`).join('')}
+                    </ul>
+                </div>`;
+                } else if (nodeData.richFoods && nodeData.richFoods.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Rich Food Sources:</span>
+                    <ul class="rich-foods-list">
+                        ${nodeData.richFoods.map(food => `<li>${food}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Deficiency Symptoms (for vitamins) - supports both deficiencySymptoms and deficiency fields
+                if (nodeData.deficiencySymptoms && nodeData.deficiencySymptoms.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Deficiency Symptoms:</span>
+                    <ul class="deficiency-symptoms-list">
+                        ${nodeData.deficiencySymptoms.map(symptom => `<li>${symptom}</li>`).join('')}
+                    </ul>
+                </div>`;
+                } else if (nodeData.deficiency && nodeData.deficiency.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Deficiency Symptoms:</span>
+                    <ul class="deficiency-symptoms-list">
+                        ${nodeData.deficiency.map(symptom => `<li>${symptom}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                // Daily Requirement (for vitamins)
+                if (nodeData.dailyRequirement) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Daily Requirement:</span>
+                    <p class="daily-requirement-description">${nodeData.dailyRequirement}</p>
+                </div>`;
+                }
+
+                // Special Considerations (for vitamins)
+                if (nodeData.specialConsiderations) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Special Considerations:</span>
+                    <p class="special-considerations-description">${nodeData.specialConsiderations}</p>
+                </div>`;
+                }
+
+                return sidebarHTML;
+            }
+
+            addTechnicalSections(sidebarHTML, details) {
+                // Technical content sections (original implementation)
+                if ((details.inputs && details.inputs.length > 0) || (details.outputs && details.outputs.length > 0)) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Data Flow:</span>
+                    <div class="io-summary">`;
+
+                    if (details.inputs && details.inputs.length > 0) {
+                        sidebarHTML += `<div class="io-quick">📥 <strong>Inputs:</strong> `;
+                        sidebarHTML += details.inputs.map(input => `${input.name} (${input.format})`).join(', ');
+                        sidebarHTML += `</div>`;
+                    }
+
+                    if (details.outputs && details.outputs.length > 0) {
+                        sidebarHTML += `<div class="io-quick">📤 <strong>Outputs:</strong> `;
+                        sidebarHTML += details.outputs.map(output => `${output.name} (${output.format})`).join(', ');
+                        sidebarHTML += `</div>`;
+                    }
+
+                    sidebarHTML += `</div></div>`;
+                }
+
+                if (details.signature) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Signature:</span>
+                    <div class="signature">${details.signature}</div>
+                </div>`;
+                }
+
+                if (details.working) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">How it works:</span>
+                    <p class="working-description">${details.working}</p>
+                </div>`;
+                }
+
+                if (details.imports && details.imports.length > 0) {
+                    sidebarHTML += `
+                <div class="detail-section">
+                    <span class="detail-label">Dependencies:</span>
+                    <ul class="imports-list">
+                        ${details.imports.map(imp => `<li>${imp}</li>`).join('')}
+                    </ul>
+                </div>`;
+                }
+
+                return sidebarHTML;
+            }
+
+            updateProjectHeader() {
+                const header = document.getElementById('project-info');
+                const metadata = this.architectureData.metadata || {};
+
+                header.innerHTML = `
+            <div class="project-header">
+                <h1 class="project-title">${metadata.projectName || 'Architecture Documentation'}</h1>
+                <p class="project-description">${metadata.description || 'Interactive component visualization'}</p>
+            </div>
+        `;
+
+                // Populate type filter dropdown based on node types found in data
+                try {
+                    const typeSelect = document.getElementById('type-filter');
+                    if (typeSelect && this.architectureData && Array.isArray(this.architectureData.nodes)) {
+                        const types = new Set();
+                        this.architectureData.nodes.forEach(n => {
+                            if (n && n.type) types.add(n.type);
+                        });
+
+                        // Clear existing (but keep 'all')
+                        const current = typeSelect.value || 'all';
+                        typeSelect.innerHTML = '<option value="all">All Types</option>' + Array.from(types).map(t => `<option value="${t}">${t}</option>`).join('');
+                        typeSelect.value = current;
+                    }
+                } catch (e) {
+                    console.warn('Could not populate type filter', e);
+                }
+            }
+
+            downloadGraph() {
+                // 1. Get current data
+                const currentData = this.architectureData;
+
+                // 2. Get current HTML
+                let htmlContent = document.documentElement.outerHTML;
+
+                // 3. Clean up the View (Cytoscape injects lots of divs)
+                // We reset the container to be empty so it re-initializes cleanly on load
+                htmlContent = htmlContent.replace(/<div id="cy">[\s\S]*?<\/div>/, '<div id="cy"></div>');
+
+                // 4. Update the data
+                // We look for the variable declaration pattern
+                const jsonStr = JSON.stringify(currentData, null, 2);
+
+                // Use a marker-based replacement if possible, or regex
+                // The injection in app.py uses: const architectureData = { ... }; window.architectureViewer
+                // We'll try to match that pattern carefully.
+                // We match 'const architectureData =' followed by anything until 'window.architectureViewer'
+
+                const regex = /(const architectureData =)([\s\S]*?)(window\.architectureViewer = new ArchitectureViewer)/;
+
+                if (regex.test(htmlContent)) {
+                    htmlContent = htmlContent.replace(regex, `$1 ${jsonStr};\n\n            $3`);
+                } else {
+                    // Fallback to simpler regex if the specific markers aren't perfectly aligned
+                    // assuming architectureData is defined before viewer
+                    console.warn("Could not find exact data pattern, using fallback replacement");
+                    // Let's rely on the markers being present since app.py puts them there.
+                    alert("Error preparing download: Data structure markers not found.");
+                    return;
+                }
+
+                // 5. Create Blob and Download
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'graph_architecture.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            exportPNG() {
+                try {
+                    const png = this.cy.png({ full: true, scale: 2 });
+                    const a = document.createElement('a');
+                    a.href = png;
+                    a.download = 'architecture.png';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                } catch (err) {
+                    console.error('Export PNG failed', err);
+                    alert('Export failed: ' + err.message);
+                }
+            }
+
+            searchNodes(query) {
+                if (!query) {
+                    this.cy.nodes().removeClass('dimmed');
+                    this.cy.nodes().removeClass('highlighted');
+                    return;
+                }
+
+                const q = query.toLowerCase();
+                this.cy.nodes().forEach(n => {
+                    const label = (n.data('label') || '').toString().toLowerCase();
+                    if (label.includes(q)) {
+                        n.addClass('highlighted');
+                        n.show();
+                    } else {
+                        n.removeClass('highlighted');
+                        n.addClass('dimmed');
+                    }
+                });
+            }
+
+            filterByType(type) {
+                if (!type || type === 'all') {
+                    this.cy.nodes().show();
+                    return;
+                }
+
+                this.cy.nodes().forEach(n => {
+                    const t = n.data('type') || '';
+                    if (t === type) n.show(); else n.hide();
+                });
+            }
+
+            setSelectedNodeShape(shape) {
+                if (!this.state.selectedNode) return;
+                try {
+                    this.state.selectedNode.style('shape', shape);
+                    // persist in data
+                    const id = this.state.selectedNode.id();
+                    const nd = this.architectureData.nodes.find(n => n.id === id || (n.data && n.data.id === id));
+                    if (nd) {
+                        if (!nd.data) nd.data = {};
+                        nd.data.shape = shape;
+                    }
+                } catch (e) { console.warn('Could not set selected node shape', e); }
+            }
+
+            toggleSidebar() {
+                const sb = document.querySelector('.sidebar');
+                const gc = document.querySelector('.graph-container');
+                if (!sb) return;
+                const collapsed = sb.classList.toggle('collapsed');
+                // also collapse the side-toolbar for cleaner UI
+                try {
+                    const sideToolbar = document.querySelector('.side-toolbar');
+                    if (sideToolbar) {
+                        if (collapsed) sideToolbar.classList.add('collapsed'); else sideToolbar.classList.remove('collapsed');
+                    }
+                } catch (e) { /* ignore */ }
+                gc.classList.toggle('expanded');
+
+                // Adjust widths when collapsing/expanding
+                try {
+                    if (collapsed) {
+                        sb.style.width = '0px';
+                        gc.style.width = '100%';
+                    } else {
+                        sb.style.width = '';
+                        gc.style.width = '';
+                    }
+                } catch (e) { /* ignore */ }
+                // Adjust controls right offset so they don't overlap the sidebar
+                try {
+                    const topControls = document.querySelector('.top-controls');
+                    const sideToolbar = document.querySelector('.side-toolbar');
+                    if (topControls) {
+                        if (sb.classList.contains('collapsed')) {
+                            topControls.style.right = 'var(--spacing-lg)';
+                        } else {
+                            topControls.style.right = 'calc(30% + var(--spacing-lg))';
+                        }
+                    }
+                    if (sideToolbar) {
+                        // keep side-toolbar stuck to left inside graph area, no change needed
+                        sideToolbar.style.left = collapsed ? '8px' : 'var(--spacing-lg)';
+                    }
+                } catch (e) {
+                    console.warn('Could not adjust controls position', e);
+                }
+            }
+
+            // Enhanced tooltip system for better user interaction
+            showNodeTooltip(node, event) {
+                const tooltip = this.getOrCreateTooltip();
+                const nodeData = node.data();
+
+                let content = `<div class="tooltip-header">${nodeData.label}</div>`;
+                if (nodeData.type) content += `<div class="tooltip-type">Type: ${nodeData.type}</div>`;
+                if (nodeData.description) content += `<div class="tooltip-desc">${nodeData.description}</div>`;
+
+                const connections = node.connectedEdges().length;
+                content += `<div class="tooltip-connections">Connections: ${connections}</div>`;
+
+                tooltip.innerHTML = content;
+                tooltip.style.display = 'block';
+                this.positionTooltip(tooltip, event);
+            }
+
+            showEdgeTooltip(edge, event) {
+                const tooltip = this.getOrCreateTooltip();
+                const edgeData = edge.data();
+                const sourceLabel = edge.source().data('label');
+                const targetLabel = edge.target().data('label');
+
+                let content = `<div class="tooltip-header">${sourceLabel} → ${targetLabel}</div>`;
+                if (edgeData.type) content += `<div class="tooltip-type">Relationship: ${edgeData.type}</div>`;
+                if (edgeData.description) content += `<div class="tooltip-desc">${edgeData.description}</div>`;
+
+                tooltip.innerHTML = content;
+                tooltip.style.display = 'block';
+                this.positionTooltip(tooltip, event);
+            }
+
+            hideTooltips() {
+                const tooltip = document.getElementById('cytoscape-tooltip');
+                if (tooltip) tooltip.style.display = 'none';
+            }
+
+            positionTooltip(tooltip, event) {
+                const containerRect = this.cy.container().getBoundingClientRect();
+                const x = event.renderedPosition.x + containerRect.left + 10;
+                const y = event.renderedPosition.y + containerRect.top - 10;
+
+                tooltip.style.left = x + 'px';
+                tooltip.style.top = y + 'px';
+
+                // Ensure tooltip stays within viewport
+                const tooltipRect = tooltip.getBoundingClientRect();
+                if (tooltipRect.right > window.innerWidth) {
+                    tooltip.style.left = (x - tooltipRect.width - 20) + 'px';
+                }
+                if (tooltipRect.top < 0) {
+                    tooltip.style.top = (y + 40) + 'px';
+                }
+            }
+
+            getOrCreateTooltip() {
+                let tooltip = document.getElementById('cytoscape-tooltip');
+                if (!tooltip) {
+                    tooltip = document.createElement('div');
+                    tooltip.id = 'cytoscape-tooltip';
+                    tooltip.style.cssText = `
+                position: fixed;
+                background: linear-gradient(135deg, rgba(0,0,0,0.95), rgba(30,30,30,0.95));
+                color: white;
+                padding: 12px 16px;
+                border-radius: 8px;
+                font-size: 13px;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1);
+                z-index: 10000;
+                max-width: 280px;
+                pointer-events: none;
+                display: none;
+                backdrop-filter: blur(10px);
+                line-height: 1.4;
+            `;
+
+                    // Add tooltip styles
+                    const style = document.createElement('style');
+                    style.textContent = `
+                #cytoscape-tooltip .tooltip-header {
+                    font-weight: 600;
+                    color: #ffffff;
+                    margin-bottom: 6px;
+                    font-size: 14px;
+                }
+                #cytoscape-tooltip .tooltip-type {
+                    color: #64B5F6;
+                    font-size: 12px;
+                    margin-bottom: 4px;
+                }
+                #cytoscape-tooltip .tooltip-desc {
+                    color: #E0E0E0;
+                    font-size: 12px;
+                    margin-bottom: 6px;
+                    line-height: 1.3;
+                }
+                #cytoscape-tooltip .tooltip-connections {
+                    color: #81C784;
+                    font-size: 11px;
+                    font-weight: 500;
+                }
+            `;
+                    document.head.appendChild(style);
+                    document.body.appendChild(tooltip);
+                }
+                return tooltip;
+            }
+
+            initialLayout() {
+                const metadata = this.architectureData.metadata || {};
+
+                // For Mindmaps, expand everything by default to show the full map
+                if (metadata.contentType === 'mindmap') {
+                    this.expandAll();
+                    return;
+                }
+
+                // Hide all children initially, show only top-level nodes
+                const topLevelNodes = this.getTopLevelNodes();
+
+                this.cy.nodes().forEach(node => {
+                    const nodeId = node.id();
+                    if (topLevelNodes.includes(nodeId)) {
+                        this.state.visibleNodes.add(nodeId);
+                    } else {
+                        node.addClass('hidden');
+                    }
+                });
+this.applyLayout();
+
+this.updateNodeStats();
+
+}
+
+            getTopLevelNodes() {
+                if (!this.architectureData.nodes) return [];
+                const allNodes = this.architectureData.nodes.filter(n => n && n.id).map(n => n.id);
+                const childNodes = new Set();
+
+                // Find all nodes that are children of others
+                if (this.architectureData.hierarchy) {
+                    Object.values(this.architectureData.hierarchy).forEach(children => {
+                        if (Array.isArray(children)) {
+                            children.forEach(child => childNodes.add(child));
+                        }
+                    });
+                }
+
+                // Top-level nodes are those that are not children of any other node
+                return allNodes.filter(nodeId => !childNodes.has(nodeId));
+            }
+
+            applyLayout() {
+                // Only include visible nodes and edges connected to visible nodes
+                const visibleNodes = this.cy.nodes().filter(ele => !ele.hasClass('hidden'));
+                const visibleEdges = visibleNodes.connectedEdges().filter(edge => !edge.source().hasClass('hidden') && !edge.target().hasClass('hidden'));
+                const visibleElements = visibleNodes.union(visibleEdges);
+
+                console.log(`Applying Layout to ${visibleElements.length} elements (${visibleElements.nodes().length} nodes, ${visibleElements.edges().length} edges)`);
+                const metadata = this.architectureData.metadata || {};
+                const isMindmap = metadata.contentType === 'mindmap';
+
+                if (isMindmap) {
+                    this.applyMindmapLayout(visibleElements);
+                } else {
+                    // Standard Hierarchy Layout
+                    const layoutOptions = {
+                        name: 'dagre',
+                        rankDir: 'TB', // Top to bottom hierarchy
+                        rankSep: 120,
+                        nodeSep: 80,
+                        edgeSep: 15,
+                        spacingFactor: 1.3,
+                        ranker: 'network-simplex',
+                        align: 'UL',
+                        marginX: 40,
+                        marginY: 40,
+                        animate: true,
+                        animationDuration: 600,
+                        animationEasing: 'ease-in-out',
+                        fit: true,
+                        padding: 40,
+                        nodeDimensionsIncludeLabels: true,
+                        avoidOverlap: true,
+                        idealEdgeLength: 100
+                    };
+
+                    try {
+                        const layout = visibleElements.layout(layoutOptions);
+                        layout.run();
+                    } catch (e) {
+                        console.error("Layout Error:", e);
+                    }
+                }
+            }
+
+            applyMindmapLayout(visibleElements) {
+                // Smart Recursive Radial Layout
+                const rootIds = this.getTopLevelNodes();
+                if (rootIds.length === 0) return;
+
+                const rootId = rootIds[0];
+
+                // Helper to get connected children (visible in Cytoscape)
+                const getVisibleChildren = (nodeId) => {
+                    // Check hierarchy first
+                    const initialChildrenIds = this.architectureData.hierarchy && this.architectureData.hierarchy[nodeId]
+                        ? this.architectureData.hierarchy[nodeId]
+                        : [];
+
+                    // Filter for nodes that actually exist in the graph and are visible
+                    return initialChildrenIds
+                        .map(id => this.cy.getElementById(id))
+                        .filter(n => n.length > 0 && !n.hasClass('hidden'));
+                };
+
+                // 1. Calculate Subtree Weights (Leaf Counting)
+                // This ensures each leaf gets equal angular space
+                const memoWeights = new Map();
+                const calculateWeight = (nodeId) => {
+                    if (memoWeights.has(nodeId)) return memoWeights.get(nodeId);
+
+                    const children = getVisibleChildren(nodeId);
+                    if (children.length === 0) {
+                        memoWeights.set(nodeId, 1);
+                        return 1;
+                    }
+
+                    let sum = 0;
+                    children.forEach(child => {
+                        sum += calculateWeight(child.id());
+                    });
+
+                    // Ensure branches with children have at least enough weight to accommodate them
+                    const weight = Math.max(1, sum);
+                    memoWeights.set(nodeId, weight);
+                    return weight;
+                };
+
+                // Start calculation from root
+                calculateWeight(rootId);
+
+                // 2. Recursive Positioning
+                const baseRadius = 250; // Distance between levels
+                let maxCalculatedDepth = 0;
+
+                const positionNode = (nodeId, startAngle, endAngle, level) => {
+                    const node = this.cy.getElementById(nodeId);
+                    if (node.length === 0) return;
+
+                    maxCalculatedDepth = Math.max(maxCalculatedDepth, level);
+
+                    // Store level for styling
+                    node.data('level', level);
+
+                    if (level === 0) {
+                        node.position({ x: 0, y: 0 });
+                    } else {
+                        // Position in the middle of the assigned sector
+                        const midAngle = (startAngle + endAngle) / 2;
+                        const radius = level * baseRadius;
+
+                        const x = radius * Math.cos(midAngle);
+                        const y = radius * Math.sin(midAngle);
+                        node.position({ x, y });
+                    }
+
+                    // Process Visible Children
+                    const children = getVisibleChildren(nodeId);
+                    if (children.length === 0) return;
+
+                    let currentStart = startAngle;
+                    const totalChildWeight = children.reduce((acc, child) => acc + (memoWeights.get(child.id()) || 1), 0);
+                    const sectorSize = endAngle - startAngle;
+
+                    children.forEach(child => {
+                        const childWeight = memoWeights.get(child.id()) || 1;
+                        // Proportional share of the sector
+                        const childSector = (childWeight / totalChildWeight) * sectorSize;
+
+                        positionNode(child.id(), currentStart, currentStart + childSector, level + 1);
+
+                        currentStart += childSector;
+                    });
+                };
+
+                this.cy.batch(() => {
+                    // Full circle for root
+                    positionNode(rootId, 0, 2 * Math.PI, 0);
+                });
+
+                // 3. Update Styles based on new levels
+                this.updateStyles();
+
+                // Delay fit to ensure rendering is complete
+                setTimeout(() => {
+                    this.cy.fit(visibleElements, 50);
+                    this.cy.forceRender();
+                }, 200);
+            }
+
+            updateStyles() {
+                this.cy.style()
+                    // Base Node Style
+                    .selector('node')
+                    .style({
+                        'shape': 'ellipse',
+                        'background-color': '#FFF59D', // Default (Leaf/Deepest)
+                        'border-color': '#FBC02D',
+                        'border-width': 2,
+                        'color': '#333',
+                        'label': 'data(label)',
+                        'width': 'label',
+                        'height': 'label',
+                        'padding': '15px',
+                        'text-valign': 'center',
+                        'text-halign': 'center',
+                        'font-size': '12px'
+                    })
+                    // Level 0: Root
+                    .selector('node[level = 0]')
+                    .style({
+                        'background-color': '#90CAF9', // Blue
+                        'border-color': '#1976D2',
+                        'font-size': '24px',
+                        'font-weight': 'bold',
+                        'padding': '40px',
+                        'border-width': 4
+                    })
+                    // Level 1: Categories
+                    .selector('node[level = 1]')
+                    .style({
+                        'background-color': '#A5D6A7', // Green
+                        'border-color': '#388E3C',
+                        'font-size': '18px',
+                        'font-weight': 'bold',
+                        'padding': '25px',
+                        'border-width': 3
+                    })
+                    // Level 2: Sub-categories
+                    .selector('node[level = 2]')
+                    .style({
+                        'background-color': '#FFCC80', // Orange
+                        'border-color': '#F57C00',
+                        'font-size': '14px',
+                        'padding': '20px',
+                        'border-width': 2
+                    })
+                    // Level 3+: Leaves
+                    .selector('node[level >= 3]')
+                    .style({
+                        'background-color': '#E1BEE7', // Purple
+                        'border-color': '#8E24AA',
+                        'font-size': '12px'
+                    })
+                    // Connecting Edges
+                    .selector('edge')
+                    .style({
+                        'width': 2,
+                        'line-color': '#B0BEC5',
+                        'opacity': 0.6,
+                        'curve-style': 'bezier',
+                        'target-arrow-shape': 'none'
+                    })
+                    .update();
+            }
+
+            enableEditMode(field, nodeId) {
+                const node = this.cy.getElementById(nodeId);
+                const currentValue = node.data(field);
+                const section = document.getElementById(`${field}-section`);
+
+                if (section) {
+                    section.innerHTML = `
+                         <span class="detail-label" style="text-transform:capitalize;">${field}:</span>
+                         <textarea id="edit-${field}" style="width:100%; min-height:80px; background:#333; color:white; border:1px solid #555; border-radius:4px; margin-top:5px; padding:8px;">${currentValue}</textarea>
+                         <div style="display:flex; gap:10px; margin-top:8px;">
+                            <button onclick="window.architectureViewer.saveEdit('${field}', '${nodeId}')" style="background:#4CAF50; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Save</button>
+                            <button onclick="window.architectureViewer.updateSidebar(window.architectureViewer.cy.getElementById('`+ nodeId + `'))" style="background:#F44336; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Cancel</button>
+                         </div>
+                    `;
+                }
+            }
+
+            saveEdit(field, nodeId) {
+                const newValue = document.getElementById(`edit-${field}`).value;
+                const node = this.cy.getElementById(nodeId);
+
+                // Update Cytoscape Data
+                node.data(field, newValue);
+
+                // Update Source Architecture Data (Client-side persistency)
+                // Assuming flat node list or hierarchy lookup. For flat list:
+                const nodeData = this.architectureData.nodes.find(n => n.id === nodeId);
+                if (nodeData) {
+                    nodeData[field] = newValue;
+                }
+
+                // Re-render
+                this.updateSidebar(node);
+            }
+
+            // Control methods
+            expandAll() {
+                // Show all nodes
+                this.cy.nodes().removeClass('hidden');
+
+                // Update visible nodes state
+                this.state.visibleNodes.clear();
+                this.architectureData.nodes.forEach(node => {
+                    this.state.visibleNodes.add(node.id);
+                });
+
+                // Apply layout with a slight delay to ensure nodes are visible
+                setTimeout(() => {
+                    this.applyLayout();
+                }, 100);
+            }
+
+            showRootNodes() {
+                const topLevelNodes = this.getTopLevelNodes();
+
+                // Hide all nodes
+                this.cy.nodes().addClass('hidden');
+                this.state.visibleNodes.clear();
+
+                // Show only top level nodes
+                topLevelNodes.forEach(nodeId => {
+                    const node = this.cy.getElementById(nodeId);
+                    if (node.length > 0) {
+                        node.removeClass('hidden');
+                        this.state.visibleNodes.add(nodeId);
+                    }
+                });
+this.applyLayout();
+
+this.updateNodeStats();
+
+}
+
+            collapseAll() {
+                this.showRootNodes();
+            }
+
+            fitView() {
+                const visibleElements = this.cy.elements().filter(ele => !ele.hasClass('hidden'));
+                this.cy.fit(visibleElements, 50);
+            }
+
+            resetView() {
+                this.state.currentLevel = 0; // Reset drill level
+                this.cy.reset();
+                this.collapseAll();
+            }
+
+            // Level-based drill methods
+            calculateMaxLevel() {
+                const getNodeLevel = (nodeId, level = 0) => {
+                    const children = this.architectureData.hierarchy[nodeId];
+                    if (!children || children.length === 0) {
+                        return level;
+                    }
+
+                    let maxChildLevel = level;
+                    children.forEach(childId => {
+                        const childLevel = getNodeLevel(childId, level + 1);
+                        maxChildLevel = Math.max(maxChildLevel, childLevel);
+                    });
+
+                    return maxChildLevel;
+                };
+
+                // Start from top-level nodes
+                const topLevelNodes = this.getTopLevelNodes();
+                let maxLevel = 0;
+
+                topLevelNodes.forEach(nodeId => {
+                    const nodeLevel = getNodeLevel(nodeId, 0);
+                    maxLevel = Math.max(maxLevel, nodeLevel);
+                });
+
+                this.state.maxLevel = maxLevel;
+                return maxLevel;
+            }
+
+            drillDown() {
+                if (this.state.currentLevel >= this.state.maxLevel) {
+                    return;
+                }
+
+                this.state.currentLevel++;
+                this.showNodesUpToLevel(this.state.currentLevel);
+            }
+
+            drillUp() {
+                if (this.state.currentLevel <= 0) {
+                    return;
+                }
+
+                this.state.currentLevel--;
+                this.showNodesUpToLevel(this.state.currentLevel);
+            }
+
+            showNodesUpToLevel(targetLevel) {
+                // First hide all nodes
+                this.cy.nodes().addClass('hidden');
+                this.state.visibleNodes.clear();
+
+                const showNodeAndAncestors = (nodeId, currentLevel = 0) => {
+                    if (currentLevel <= targetLevel) {
+                        // Show this node
+                        const node = this.cy.getElementById(nodeId);
+                        if (node.length > 0) {
+                            node.removeClass('hidden');
+                            this.state.visibleNodes.add(nodeId);
+                        }
+
+                        // Show children if we haven't reached target level
+                        if (currentLevel < targetLevel) {
+                            const children = this.architectureData.hierarchy[nodeId];
+                            if (children) {
+                                children.forEach(childId => {
+                                    showNodeAndAncestors(childId, currentLevel + 1);
+                                });
+                            }
+                        }
+                    }
+                };
+
+                // Start from top-level nodes
+                const topLevelNodes = this.getTopLevelNodes();
+                topLevelNodes.forEach(nodeId => {
+                    showNodeAndAncestors(nodeId, 0);
+                });
+
+                // Apply layout to visible nodes
+                this.applyLayout();
+            }
+        }
+
+        // --- Zoom & Fullscreen helpers (inlined) ---
+        ArchitectureViewer.prototype.zoomIn = function (factor = 1.2) {
+            try {
+                if (!this.cy) return;
+                const cur = this.cy.zoom();
+                const max = this.cy.maxZoom ? this.cy.maxZoom() : 3;
+                const next = Math.min(max, cur * factor);
+                this.cy.zoom(next);
+                this.cy.center();
+            } catch (e) { console.warn('zoomIn failed', e); }
+        };
+
+        ArchitectureViewer.prototype.zoomOut = function (factor = 1.2) {
+            try {
+                if (!this.cy) return;
+                const cur = this.cy.zoom();
+                const min = this.cy.minZoom ? this.cy.minZoom() : 0.1;
+                const next = Math.max(min, cur / factor);
+                this.cy.zoom(next);
+                this.cy.center();
+            } catch (e) { console.warn('zoomOut failed', e); }
+        };
+
+        ArchitectureViewer.prototype.resetZoom = function () {
+            try {
+                if (!this.cy) return;
+                try {
+                    const visible = this.cy.elements().filter(ele => !ele.hasClass || !ele.hasClass('hidden'));
+                    this.cy.fit(visible, 50);
+                } catch (e) {
+                    this.cy.zoom(1);
+                    this.cy.center();
+                }
+            } catch (e) { console.warn('resetZoom failed', e); }
+        };
+
+        ArchitectureViewer.prototype.toggleFullscreen = function (buttonEl) {
+            try {
+                const el = this.container || document.documentElement;
+                const isFs = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+                if (!isFs) {
+                    if (el.requestFullscreen) el.requestFullscreen();
+                    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+                    else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
+                    else if (el.msRequestFullscreen) el.msRequestFullscreen();
+                    if (buttonEl) buttonEl.textContent = 'Exit Fullscreen';
+                } else {
+                    if (document.exitFullscreen) document.exitFullscreen();
+                    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                    else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+                    else if (document.msExitFullscreen) document.msExitFullscreen();
+                    if (buttonEl) buttonEl.textContent = '⛶ Fullscreen';
+                }
+            } catch (e) { console.warn('toggleFullscreen failed', e); }
+        };
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Architecture data will be injected here by the generator
+            // Architecture data will be injected here by the generator
+            /* [INJECTION_START] */
+            const architectureData = {
+  "metadata": {
+    "topic": "concise visual of vitamins in human body",
+    "contentType": "mindmap",
+    "nodeCount": 23
+  },
+  "nodes": [
+    {
+      "id": "root",
+      "data": {
+        "label": "Vitamins in Human Body",
+        "type": "root",
+        "summary": "Essential micronutrients required for normal metabolic function, growth, and overall health, typically obtained through diet. They are vital for diverse bodily processes, including energy production, immune defense, and cellular repair, playing a crucial role in preventing various diseases and maintaining overall well-being."
+      }
+    },
+    {
+      "id": "cat_vitamin_classification",
+      "data": {
+        "label": "Vitamin Classification",
+        "type": "category",
+        "summary": "Vitamins are primarily classified based on their solubility in fats or water, which dictates their absorption, storage, and excretion mechanisms in the body. This fundamental distinction influences dietary intake recommendations, potential for toxicity, and how they are utilized by different physiological systems."
+      }
+    },
+    {
+      "id": "cat_fat_sol",
+      "data": {
+        "label": "Fat-Soluble Vitamins",
+        "type": "category",
+        "summary": "Vitamins A, D, E, and K. Stored in fatty tissues and liver; can accumulate to toxic levels. These vitamins are absorbed with dietary fats in the intestine and require bile salts for proper assimilation, leading to slower excretion rates and the potential for hypervitaminosis."
+      }
+    },
+    {
+      "id": "cat_water_sol",
+      "data": {
+        "label": "Water-Soluble Vitamins",
+        "type": "category",
+        "summary": "B-complex vitamins and Vitamin C. Not easily stored in the body; excess amounts typically excreted through urine. Due to their rapid excretion, regular dietary intake is essential to prevent deficiencies, as the body has limited reserves and cannot produce most of them."
+      }
+    },
+    {
+      "id": "cat_roles",
+      "data": {
+        "label": "Key Bodily Roles",
+        "type": "category",
+        "summary": "Vitamins perform diverse and critical functions across all major organ systems, acting as coenzymes, antioxidants, and regulators. They are indispensable for biochemical reactions that support growth, development, metabolism, and the maintenance of optimal health and cellular processes."
+      }
+    },
+    {
+      "id": "cat_sources",
+      "data": {
+        "label": "Dietary Sources",
+        "type": "category",
+        "summary": "Vitamins are primarily obtained through a balanced diet, including various food groups and some through environmental factors. A wide variety of fruits, vegetables, grains, meats, and dairy products, along with sunlight exposure, are crucial for adequate intake of these essential micronutrients."
+      }
+    },
+    {
+      "id": "cat_impact",
+      "data": {
+        "label": "Health Impact & Balance",
+        "type": "category",
+        "summary": "Maintaining adequate vitamin levels is crucial, as both deficiencies (hypovitaminosis) and excesses (hypervitaminoisis) can lead to health problems. These imbalances can manifest in a range of symptoms and conditions, significantly affecting long-term health and quality of life if not addressed."
+      }
+    },
+    {
+      "id": "sub_vit_a",
+      "data": {
+        "label": "Vitamin A",
+        "type": "category",
+        "summary": "Retinol. Essential for vision, immune function, cell growth, and skin health. Found in liver, carrots, sweet potatoes, spinach, and dairy products. Deficiency can lead to night blindness, impaired immunity, dry eyes/skin, and severe cases can cause permanent vision loss. Excess intake can be toxic."
+      }
+    },
+    {
+      "id": "sub_vit_d",
+      "data": {
+        "label": "Vitamin D",
+        "type": "category",
+        "summary": "Calciferol. Regulates calcium and phosphate absorption, critical for bone health, immune function, and mood. Primarily produced in skin via sunlight, also found in fatty fish and fortified foods. Deficiency can cause rickets in children and osteomalacia/osteoporosis in adults, impacting bone density and overall skeletal integrity."
+      }
+    },
+    {
+      "id": "sub_vit_e",
+      "data": {
+        "label": "Vitamin E",
+        "type": "category",
+        "summary": "Tocopherol. Potent antioxidant, protecting cells from damage; important for immune function and skin health. Found in nuts, seeds, vegetable oils, and leafy greens. Deficiency is rare but can lead to nerve damage, muscle weakness, vision problems, and impaired immune response due to increased oxidative stress."
+      }
+    },
+    {
+      "id": "sub_vit_k",
+      "data": {
+        "label": "Vitamin K",
+        "type": "category",
+        "summary": "Phylloquinone/Menaquinone. Crucial for blood clotting and bone metabolism. Obtained from leafy green vegetables (e.g., kale, spinach), broccoli, and gut bacteria. Deficiency can cause bleeding disorders, poor bone mineralization, and increased risk of fractures, as it's essential for synthesizing proteins involved in coagulation."
+      }
+    },
+    {
+      "id": "sub_vit_b_comp",
+      "data": {
+        "label": "B-Complex Vitamins",
+        "type": "category",
+        "summary": "A group of 8 vitamins vital for energy metabolism, nerve function, and red blood cell formation. Found in whole grains, meat, eggs, legumes, leafy greens, and dairy. Deficiencies can lead to fatigue, nerve damage (e.g., B12 anemia), skin issues, impaired brain function, and overall metabolic disruption, as they act as coenzymes in numerous cellular processes."
+      }
+    },
+    {
+      "id": "sub_vit_c",
+      "data": {
+        "label": "Vitamin C",
+        "type": "category",
+        "summary": "Ascorbic Acid. Powerful antioxidant, essential for collagen synthesis, immune system, and iron absorption. Rich sources include citrus fruits, berries, bell peppers, broccoli, and tomatoes. Deficiency results in scurvy, characterized by fatigue, bleeding gums, poor wound healing, and weakened connective tissues, highlighting its role in tissue repair and immunity."
+      }
+    },
+    {
+      "id": "sub_energy_metab",
+      "data": {
+        "label": "Energy Metabolism",
+        "type": "category",
+        "summary": "B vitamins (e.g., B1, B2, B3, B5, B7) act as coenzymes, converting carbohydrates, fats, and proteins into usable energy for the body. This process is fundamental for cellular function, muscle activity, and maintaining body temperature, supporting overall physiological vitality."
+      }
+    },
+    {
+      "id": "sub_immunity",
+      "data": {
+        "label": "Immune System Support",
+        "type": "category",
+        "summary": "Vitamins A, C, D, E, B6, B9, B12 play vital roles in immune cell function, antibody production, and maintaining barrier integrity. They help protect the body against pathogens, reduce inflammation, and accelerate recovery from illness, making them crucial for a robust immune response."
+      }
+    },
+    {
+      "id": "sub_bone_health",
+      "data": {
+        "label": "Bone Health",
+        "type": "category",
+        "summary": "Vitamins D and K are critical for calcium regulation, bone mineralization, and strength, preventing conditions like osteoporosis. Vitamin D facilitates calcium absorption, while Vitamin K directs calcium to the bones, ensuring proper bone matrix formation and reducing fracture risk."
+      }
+    },
+    {
+      "id": "sub_antioxidant",
+      "data": {
+        "label": "Antioxidant Protection",
+        "type": "category",
+        "summary": "Vitamins C and E protect cells from oxidative stress caused by free radicals, which can contribute to chronic diseases. By neutralizing these damaging molecules, they help maintain cellular integrity, reduce inflammation, and support healthy aging, safeguarding against cellular damage."
+      }
+    },
+    {
+      "id": "sub_fruit_veg",
+      "data": {
+        "label": "Fruits & Vegetables",
+        "type": "category",
+        "summary": "Rich sources of Vitamin C, A (beta-carotene), Folate, and various B vitamins. Examples include citrus, leafy greens, berries, bell peppers, and cruciferous vegetables. Consuming a diverse range provides a broad spectrum of essential micronutrients and antioxidants vital for health."
+      }
+    },
+    {
+      "id": "sub_meat_dairy",
+      "data": {
+        "label": "Meat & Dairy",
+        "type": "category",
+        "summary": "Sources of Vitamin B12, D (fortified dairy, fatty fish), A (liver, eggs, dairy), K (certain meats). Examples: red meat, fish, eggs, milk, and cheese. These food groups are particularly important for fat-soluble vitamins and specific B vitamins often less abundant in plant-based diets."
+      }
+    },
+    {
+      "id": "sub_grains_nuts",
+      "data": {
+        "label": "Grains & Nuts",
+        "type": "category",
+        "summary": "Provide B vitamins (whole grains), Vitamin E (nuts, seeds, vegetable oils), and some minerals. Examples: oats, brown rice, almonds, sunflower seeds, and whole-wheat bread. They offer essential energy, fiber, and micronutrients crucial for metabolic processes and cellular protection."
+      }
+    },
+    {
+      "id": "sub_fortified_foods",
+      "data": {
+        "label": "Sunlight & Fortified",
+        "type": "category",
+        "summary": "Sunlight is the primary source of Vitamin D, essential for its endogenous production in the skin. Many foods (e.g., cereals, milk, plant-based milks, orange juice) are artificially enriched with various vitamins (like D, B12, folate) to address common dietary gaps and public health needs."
+      }
+    },
+    {
+      "id": "sub_deficiency",
+      "data": {
+        "label": "Deficiency",
+        "type": "category",
+        "summary": "Lack of sufficient vitamins (hypovitaminosis), leading to specific health conditions and impaired bodily functions. Can range from mild to severe, causing symptoms like fatigue, impaired vision, weakened immunity, and long-term chronic diseases if left unaddressed. Common causes include inadequate diet, malabsorption, and increased requirements."
+      }
+    },
+    {
+      "id": "sub_excess",
+      "data": {
+        "label": "Excess",
+        "type": "category",
+        "summary": "Over-consumption of vitamins (hypervitaminoisis), primarily fat-soluble ones (A, D, E, K), leading to toxicity and adverse health effects. Symptoms vary by vitamin but can include nausea, organ damage, bone abnormalities, and neurological issues, emphasizing the importance of balanced intake and avoiding megadoses without medical supervision."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_root_cat_vitamin_classification",
+      "source": "root",
+      "target": "cat_vitamin_classification",
+      "type": "connects"
+    },
+    {
+      "id": "e_root_cat_roles",
+      "source": "root",
+      "target": "cat_roles",
+      "type": "connects"
+    },
+    {
+      "id": "e_root_cat_sources",
+      "source": "root",
+      "target": "cat_sources",
+      "type": "connects"
+    },
+    {
+      "id": "e_root_cat_impact",
+      "source": "root",
+      "target": "cat_impact",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_vitamin_classification_cat_fat_sol",
+      "source": "cat_vitamin_classification",
+      "target": "cat_fat_sol",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_vitamin_classification_cat_water_sol",
+      "source": "cat_vitamin_classification",
+      "target": "cat_water_sol",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_fat_sol_sub_vit_a",
+      "source": "cat_fat_sol",
+      "target": "sub_vit_a",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_fat_sol_sub_vit_d",
+      "source": "cat_fat_sol",
+      "target": "sub_vit_d",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_fat_sol_sub_vit_e",
+      "source": "cat_fat_sol",
+      "target": "sub_vit_e",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_fat_sol_sub_vit_k",
+      "source": "cat_fat_sol",
+      "target": "sub_vit_k",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_water_sol_sub_vit_b_comp",
+      "source": "cat_water_sol",
+      "target": "sub_vit_b_comp",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_water_sol_sub_vit_c",
+      "source": "cat_water_sol",
+      "target": "sub_vit_c",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_roles_sub_energy_metab",
+      "source": "cat_roles",
+      "target": "sub_energy_metab",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_roles_sub_immunity",
+      "source": "cat_roles",
+      "target": "sub_immunity",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_roles_sub_bone_health",
+      "source": "cat_roles",
+      "target": "sub_bone_health",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_roles_sub_antioxidant",
+      "source": "cat_roles",
+      "target": "sub_antioxidant",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_sources_sub_fruit_veg",
+      "source": "cat_sources",
+      "target": "sub_fruit_veg",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_sources_sub_meat_dairy",
+      "source": "cat_sources",
+      "target": "sub_meat_dairy",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_sources_sub_grains_nuts",
+      "source": "cat_sources",
+      "target": "sub_grains_nuts",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_sources_sub_fortified_foods",
+      "source": "cat_sources",
+      "target": "sub_fortified_foods",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_impact_sub_deficiency",
+      "source": "cat_impact",
+      "target": "sub_deficiency",
+      "type": "connects"
+    },
+    {
+      "id": "e_cat_impact_sub_excess",
+      "source": "cat_impact",
+      "target": "sub_excess",
+      "type": "connects"
+    }
+  ],
+  "hierarchy": {
+    "root": [
+      "cat_vitamin_classification",
+      "cat_roles",
+      "cat_sources",
+      "cat_impact"
+    ],
+    "cat_vitamin_classification": [
+      "cat_fat_sol",
+      "cat_water_sol"
+    ],
+    "cat_fat_sol": [
+      "sub_vit_a",
+      "sub_vit_d",
+      "sub_vit_e",
+      "sub_vit_k"
+    ],
+    "cat_water_sol": [
+      "sub_vit_b_comp",
+      "sub_vit_c"
+    ],
+    "cat_roles": [
+      "sub_energy_metab",
+      "sub_immunity",
+      "sub_bone_health",
+      "sub_antioxidant"
+    ],
+    "cat_sources": [
+      "sub_fruit_veg",
+      "sub_meat_dairy",
+      "sub_grains_nuts",
+      "sub_fortified_foods"
+    ],
+    "cat_impact": [
+      "sub_deficiency",
+      "sub_excess"
+    ],
+    "sub_vit_a": [],
+    "sub_vit_d": [],
+    "sub_vit_e": [],
+    "sub_vit_k": [],
+    "sub_vit_b_comp": [],
+    "sub_vit_c": [],
+    "sub_energy_metab": [],
+    "sub_immunity": [],
+    "sub_bone_health": [],
+    "sub_antioxidant": [],
+    "sub_fruit_veg": [],
+    "sub_meat_dairy": [],
+    "sub_grains_nuts": [],
+    "sub_fortified_foods": [],
+    "sub_deficiency": [],
+    "sub_excess": []
+  }
+};
+            /* [INJECTION_END] */
+
+            // Expose for debugging
+            window.architectureData = architectureData;
+
+
+            // Create the viewer with Error Handling
+            try {
+                if (typeof architectureData === 'string' && architectureData.startsWith("Insert")) {
+                    console.error("Data is placeholder");
+                    throw new Error("Architecture data missing. Please generate a graph first.");
+                }
+
+                if (typeof architectureData === 'undefined') {
+                    throw new Error("architectureData is undefined.");
+                }
+
+                // Check Hierarchy for debug
+                if (architectureData && architectureData.nodes) {
+                    console.log(`Nodes: ${architectureData.nodes.length}, Edges: ${architectureData.edges ? architectureData.edges.length : 0}`);
+                } else {
+                    console.error("Invalid API Data Format");
+                    throw new Error("Invalid architecture data format.");
+                }
+
+                if (architectureData.hierarchy) {
+                    const keys = Object.keys(architectureData.hierarchy);
+                    console.log(`Hierarchy keys: ${keys.length}`);
+                }
+
+                window.architectureViewer = new ArchitectureViewer('cy', architectureData);
+                console.log("Viewer instantiated");
+
+            } catch (e) {
+                console.error("Initialization Error:", e);
+                const container = document.getElementById('cy');
+                if (container) {
+                    container.innerHTML = `
+                        <div style="
+                            display: flex; 
+                            flex-direction: column; 
+                            align-items: center; 
+                            justify-content: center; 
+                            height: 100%; 
+                            color: #ef4444; 
+                            text-align: center;
+                            padding: 20px;
+                        ">
+                            <h2 style="margin-bottom: 10px;">⚠️ Graph Rendering Error</h2>
+                            <p style="color: #cbd5e1;">${e.message}</p>
+                            <p style="font-size: 0.8em; color: #94a3b8; margin-top: 20px;">Check browser console for details.</p>
+                             <pre style="text-align:left; background:#333; padding:10px; margin-top:10px; overflow:auto; max-height:200px;">${e.stack}</pre>
+                        </div>
+                    `;
+                }
+            }
+
+            // Setup control buttons with error handling
+            const expandBtn = document.getElementById('expand-all');
+            if (expandBtn) {
+                expandBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.architectureViewer.expandAll();
+                });
+            }
+
+            const collapseBtn = document.getElementById('collapse-all');
+            if (collapseBtn) {
+                collapseBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.architectureViewer.collapseAll();
+                });
+            }
+
+            const fitBtn = document.getElementById('fit-view');
+            if (fitBtn) {
+                fitBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.architectureViewer.fitView();
+                });
+            }
+
+            const resetBtn = document.getElementById('reset-view');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.architectureViewer.resetView();
+                });
+            }
+
+            // Drill down/up buttons
+            const drillDownBtn = document.getElementById('drill-down');
+            if (drillDownBtn) {
+                drillDownBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.architectureViewer.drillDown();
+                });
+            }
+
+            const drillUpBtn = document.getElementById('drill-up');
+            if (drillUpBtn) {
+                drillUpBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.architectureViewer.drillUp();
+                });
+            }
+
+            // Documentation toggle button
+            const toggleDocsBtn = document.getElementById('toggle-docs');
+            if (toggleDocsBtn) {
+                toggleDocsBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    // Navigate to documentation page
+                    const currentPage = window.location.pathname;
+                    const docPage = currentPage.replace('.html', '-documentation.html');
+                    window.location.href = docPage;
+                });
+            }
+
+            // Zoom & Fullscreen controls
+            const zoomInBtn = document.getElementById('zoom-in');
+            if (zoomInBtn) zoomInBtn.addEventListener('click', (e) => { e.preventDefault(); if (window.architectureViewer) window.architectureViewer.zoomIn(); });
+
+            const zoomOutBtn = document.getElementById('zoom-out');
+            if (zoomOutBtn) zoomOutBtn.addEventListener('click', (e) => { e.preventDefault(); if (window.architectureViewer) window.architectureViewer.zoomOut(); });
+
+            const zoomResetBtn = document.getElementById('zoom-reset');
+            if (zoomResetBtn) zoomResetBtn.addEventListener('click', (e) => { e.preventDefault(); if (window.architectureViewer) window.architectureViewer.resetZoom(); });
+
+            const fsToggleBtn = document.getElementById('fullscreen-toggle');
+            if (fsToggleBtn) fsToggleBtn.addEventListener('click', (e) => { e.preventDefault(); if (window.architectureViewer) window.architectureViewer.toggleFullscreen(fsToggleBtn); });
+
+            // Initialize side-toolbar in compact mode (icon-only) for cleaner start
+            try {
+                const sideToolbar = document.querySelector('.side-toolbar');
+                if (sideToolbar) {
+                    sideToolbar.classList.add('compact');
+
+                    // Expand on pointer enter, collapse on leave (JS fallback for devices without hover)
+                    sideToolbar.addEventListener('mouseenter', () => {
+                        sideToolbar.classList.remove('compact');
+                        updateTopControlsOffset();
+                    });
+
+                    sideToolbar.addEventListener('mouseleave', () => {
+                        sideToolbar.classList.add('compact');
+                        updateTopControlsOffset();
+                    });
+
+                    // Update top-controls offset to avoid overlap
+                    const updateTopControlsOffset = () => {
+                        try {
+                            const topControls = document.querySelector('.top-controls');
+                            if (!topControls || !sideToolbar) return;
+                            const rect = sideToolbar.getBoundingClientRect();
+                            const leftPx = rect.right + 12; // small gap
+                            // compute relative to graph-container
+                            const graphRect = document.querySelector('.graph-container').getBoundingClientRect();
+                            const offset = leftPx - graphRect.left;
+                            topControls.style.left = `${offset}px`;
+                        } catch (e) { /* ignore */ }
+                    };
+
+                    // call once to set initial position
+                    setTimeout(updateTopControlsOffset, 50);
+                    window.addEventListener('resize', updateTopControlsOffset);
+                }
+            } catch (e) { console.warn('toolbar init failed', e); }
+
+            // Initialize top-controls compact mode similar to side-toolbar
+            try {
+                const topControls = document.querySelector('.top-controls');
+                if (topControls) {
+                    // Keep top-controls expanded by default so search and main controls are visible.
+                    topControls.classList.remove('compact');
+                    // No automatic compacting applied by default to avoid hiding controls.
+                }
+            } catch (e) { console.warn('top-controls init failed', e); }
+
+                    // More controls toggle for responsive smaller screens
+                    try {
+                        const moreBtn = document.getElementById('more-controls');
+                        const optional = document.querySelector('.top-controls .optional-controls');
+                        if (moreBtn && optional) {
+                            moreBtn.addEventListener('click', (ev) => {
+                                ev.stopPropagation();
+                                    const open = optional.classList.toggle('open');
+                                    moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                                    if (open) {
+                                        // start opening animation class then focus first control
+                                        optional.classList.add('opening');
+                                        setTimeout(() => optional.classList.remove('opening'), 300);
+                                        // focus the first focusable element inside
+                                        const focusable = optional.querySelectorAll('select, input, button, [tabindex]:not([tabindex="-1"])');
+                                        if (focusable && focusable.length) focusable[0].focus();
+                                    }
+                            });
+
+                            // Close when clicking outside
+                            document.addEventListener('click', (e) => {
+                                if (!optional.contains(e.target) && e.target !== moreBtn) {
+                                    if (optional.classList.contains('open')) {
+                                        optional.classList.remove('open');
+                                        optional.classList.remove('opening');
+                                        moreBtn.setAttribute('aria-expanded', 'false');
+                                    }
+                                }
+                            });
+                    
+                            // Keyboard accessibility: toggle with Enter/Space and close with Escape; basic focus trap
+                            moreBtn.addEventListener('keydown', (ev) => {
+                                if (ev.key === 'Enter' || ev.key === ' ') {
+                                    ev.preventDefault(); moreBtn.click();
+                                }
+                            });
+
+                            document.addEventListener('keydown', (ev) => {
+                                if (!optional.classList.contains('open')) return;
+                                if (ev.key === 'Escape') {
+                                    optional.classList.remove('open');
+                                    optional.classList.remove('opening');
+                                    moreBtn.setAttribute('aria-expanded', 'false');
+                                    moreBtn.focus();
+                                    return;
+                                }
+
+                                if (ev.key === 'Tab') {
+                                    // simple focus trap
+                                    const focusable = Array.from(optional.querySelectorAll('select, input, button, [tabindex]:not([tabindex="-1"])'))
+                                        .filter(el => !el.disabled && el.offsetParent !== null);
+                                    if (!focusable.length) return;
+                                    const first = focusable[0];
+                                    const last = focusable[focusable.length - 1];
+
+                                    if (ev.shiftKey && document.activeElement === first) {
+                                        ev.preventDefault(); last.focus();
+                                    } else if (!ev.shiftKey && document.activeElement === last) {
+                                        ev.preventDefault(); first.focus();
+                                    }
+                                }
+                            });
+                        }
+                    } catch (e) { /* ignore */ }
+        });
+
+        // Pin top-controls: persist pinned state and toggle class
+        try {
+            const pinBtn = document.getElementById('pin-top-controls');
+            const topControlsEl = document.querySelector('.top-controls');
+            if (pinBtn && topControlsEl) {
+                const storageKey = 'topControlsPinned';
+                const pinned = localStorage.getItem(storageKey) === 'true';
+                if (pinned) {
+                    topControlsEl.classList.add('pinned');
+                    pinBtn.setAttribute('aria-pressed', 'true');
+                } else {
+                    pinBtn.setAttribute('aria-pressed', 'false');
+                }
+
+                pinBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    const nowPinned = topControlsEl.classList.toggle('pinned');
+                    pinBtn.setAttribute('aria-pressed', nowPinned ? 'true' : 'false');
+                    localStorage.setItem(storageKey, nowPinned ? 'true' : 'false');
+                });
+            }
+        } catch (e) { /* ignore */ }
+
+        // Theme toggle functionality
+        function toggleTheme() {
+            const html = document.documentElement;
+            const themeIcon = document.querySelector('.theme-icon');
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+            html.setAttribute('data-theme', newTheme);
+            themeIcon.textContent = newTheme === 'light' ? '🌙' : '☀️';
+
+            // Save preference to localStorage
+            localStorage.setItem('preferred-theme', newTheme);
+        }
+
+        // Load saved theme on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            const savedTheme = localStorage.getItem('preferred-theme') || 'dark';
+            const html = document.documentElement;
+            const themeIcon = document.querySelector('.theme-icon');
+
+            html.setAttribute('data-theme', savedTheme);
+            themeIcon.textContent = savedTheme === 'light' ? '🌙' : '☀️';
+        });
+    </script>
+    <script>
+        // Diagnostic overlay: show useful error if Cytoscape or viewer failed to initialize
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const cyEl = document.getElementById('cy');
+                const problems = [];
+                if (typeof cytoscape === 'undefined') problems.push('Cytoscape library not loaded (check network or script URLs).');
+                if (typeof window.architectureData === 'undefined') problems.push('architectureData not found.');
+                if (typeof window.architectureViewer === 'undefined') problems.push('Viewer did not initialize.');
+
+                if (problems.length > 0 && cyEl) {
+                    cyEl.innerHTML = `
+                        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:20px;color:#ffd1d1;background:linear-gradient(180deg,#111 0,#1b1b1b 100%);">
+                            <h2 style="color:#ffb4b4;margin-bottom:8px;">No visualization available</h2>
+                            <div style="color:#cbd5e1;max-width:720px;text-align:left;">
+                                <p>The graph viewer did not start correctly. Possible causes:</p>
+                                <ul style="color:#e2e8f0;">
+                                    ${problems.map(p => `<li>${p}</li>`).join('')}
+                                </ul>
+                                <p style="margin-top:8px;color:#94a3b8;">Open the browser console (F12) for details.</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            }, 600);
+        });
+    </script>
+</body>
+
+</html>
